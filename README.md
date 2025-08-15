@@ -22,38 +22,6 @@ FitZone هو تطبيق ويب لبيع المنتجات الرياضية مبن
 
 ## متطلبات التشغيل
 
-- .NET 5.0 SDK
+- .NET 8.0 SDK
 - SQL Server (يمكن استخدام LocalDB)
 - Visual Studio 2019 أو أحدث
-
-## إعداد المشروع
-
-1. استنساخ المستودع
-2. فتح الحل في Visual Studio
-3. تحديث سلسلة الاتصال في `appsettings.json` إذا لزم الأمر
-4. تنفيذ الأمر التالي في Package Manager Console لإنشاء قاعدة البيانات:
-   ```
-   Update-Database
-   ```
-5. تشغيل التطبيق
-
-## تكامل PayMob
-
-لتمكين معالجة الدفع، يجب تحديث إعدادات PayMob في `appsettings.json` بمفاتيح API الخاصة بك:
-
-```json
-"PayMob": {
-  "ApiKey": "YOUR_PAYMOB_API_KEY",
-  "IntegrationId": "YOUR_INTEGRATION_ID",
-  "IframeId": "YOUR_IFRAME_ID",
-  "HmacSecret": "YOUR_HMAC_SECRET"
-}
-```
-
-## المساهمة
-
-نرحب بالمساهمات! يرجى إرسال طلب سحب لأي تحسينات أو إصلاحات.
-
-## الترخيص
-
-هذا المشروع مرخص بموجب ترخيص MIT.
