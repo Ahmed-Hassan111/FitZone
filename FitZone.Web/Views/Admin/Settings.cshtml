@@ -1,0 +1,353 @@
+@model SiteSettings
+@{
+    ViewData["Title"] = "إعدادات الموقع";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">إعدادات الموقع</h1>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">الإعدادات العامة</h6>
+        </div>
+        <div class="card-body">
+            <form asp-action="Settings" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row">
+                    <!-- معلومات الموقع الأساسية -->
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h6 class="mb-0">معلومات الموقع</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label asp-for="SiteName" class="form-label">اسم الموقع</label>
+                                    <input asp-for="SiteName" class="form-control" />
+                                    <span asp-validation-for="SiteName" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="SiteTitle" class="form-label">عنوان الموقع</label>
+                                    <input asp-for="SiteTitle" class="form-control" />
+                                    <span asp-validation-for="SiteTitle" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="SiteDescription" class="form-label">وصف الموقع</label>
+                                    <textarea asp-for="SiteDescription" class="form-control" rows="3"></textarea>
+                                    <span asp-validation-for="SiteDescription" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="SiteKeywords" class="form-label">الكلمات المفتاحية</label>
+                                    <input asp-for="SiteKeywords" class="form-control" />
+                                    <small class="form-text text-muted">افصل بين الكلمات المفتاحية بفواصل</small>
+                                    <span asp-validation-for="SiteKeywords" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">شعار الموقع</label>
+                                    <div class="input-group">
+                                        <input type="file" name="LogoFile" class="form-control" id="logoInput" accept="image/*" />
+                                    </div>
+                                    <div class="mt-2">
+                                        <img src="@Model.LogoUrl" id="logoPreview" class="img-thumbnail" style="max-height: 100px;" alt="شعار الموقع" />
+                                    </div>
+                                    <input type="hidden" asp-for="LogoUrl" />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">أيقونة الموقع (Favicon)</label>
+                                    <div class="input-group">
+                                        <input type="file" name="FaviconFile" class="form-control" id="faviconInput" accept="image/*" />
+                                    </div>
+                                    <div class="mt-2">
+                                        <img src="@Model.FaviconUrl" id="faviconPreview" class="img-thumbnail" style="max-height: 50px;" alt="أيقونة الموقع" />
+                                    </div>
+                                    <input type="hidden" asp-for="FaviconUrl" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- معلومات الاتصال -->
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h6 class="mb-0">معلومات الاتصال</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label asp-for="ContactEmail" class="form-label">البريد الإلكتروني للاتصال</label>
+                                    <input asp-for="ContactEmail" class="form-control" type="email" />
+                                    <span asp-validation-for="ContactEmail" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="ContactPhone" class="form-label">رقم الهاتف للاتصال</label>
+                                    <input asp-for="ContactPhone" class="form-control" />
+                                    <span asp-validation-for="ContactPhone" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="ContactAddress" class="form-label">عنوان الشركة</label>
+                                    <textarea asp-for="ContactAddress" class="form-control" rows="3"></textarea>
+                                    <span asp-validation-for="ContactAddress" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="WorkingHours" class="form-label">ساعات العمل</label>
+                                    <input asp-for="WorkingHours" class="form-control" />
+                                    <span asp-validation-for="WorkingHours" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h6 class="mb-0">وسائل التواصل الاجتماعي</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label asp-for="FacebookUrl" class="form-label">رابط فيسبوك</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fab fa-facebook-f"></i></span>
+                                        <input asp-for="FacebookUrl" class="form-control" />
+                                    </div>
+                                    <span asp-validation-for="FacebookUrl" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="TwitterUrl" class="form-label">رابط تويتر</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fab fa-twitter"></i></span>
+                                        <input asp-for="TwitterUrl" class="form-control" />
+                                    </div>
+                                    <span asp-validation-for="TwitterUrl" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="InstagramUrl" class="form-label">رابط انستغرام</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fab fa-instagram"></i></span>
+                                        <input asp-for="InstagramUrl" class="form-control" />
+                                    </div>
+                                    <span asp-validation-for="InstagramUrl" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="YoutubeUrl" class="form-label">رابط يوتيوب</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fab fa-youtube"></i></span>
+                                        <input asp-for="YoutubeUrl" class="form-control" />
+                                    </div>
+                                    <span asp-validation-for="YoutubeUrl" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- إعدادات الشحن والتوصيل -->
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h6 class="mb-0">إعدادات الشحن والتوصيل</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label asp-for="ShippingCost" class="form-label">تكلفة الشحن الافتراضية</label>
+                                    <div class="input-group">
+                                        <input asp-for="ShippingCost" class="form-control" type="number" step="0.01" />
+                                        <span class="input-group-text">جنيه</span>
+                                    </div>
+                                    <span asp-validation-for="ShippingCost" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="FreeShippingThreshold" class="form-label">الحد الأدنى للشحن المجاني</label>
+                                    <div class="input-group">
+                                        <input asp-for="FreeShippingThreshold" class="form-control" type="number" step="0.01" />
+                                        <span class="input-group-text">جنيه</span>
+                                    </div>
+                                    <small class="form-text text-muted">ضع 0 لتعطيل الشحن المجاني</small>
+                                    <span asp-validation-for="FreeShippingThreshold" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="EstimatedDeliveryDays" class="form-label">أيام التوصيل المتوقعة</label>
+                                    <input asp-for="EstimatedDeliveryDays" class="form-control" type="number" min="1" />
+                                    <span asp-validation-for="EstimatedDeliveryDays" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- إعدادات الدفع -->
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h6 class="mb-0">إعدادات الدفع</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label asp-for="PayMobApiKey" class="form-label">مفتاح API لـ PayMob</label>
+                                    <input asp-for="PayMobApiKey" class="form-control" />
+                                    <span asp-validation-for="PayMobApiKey" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="PayMobIntegrationId" class="form-label">معرف التكامل لـ PayMob</label>
+                                    <input asp-for="PayMobIntegrationId" class="form-control" />
+                                    <span asp-validation-for="PayMobIntegrationId" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="PayMobIframeId" class="form-label">معرف الإطار لـ PayMob</label>
+                                    <input asp-for="PayMobIframeId" class="form-control" />
+                                    <span asp-validation-for="PayMobIframeId" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3 form-check">
+                                    <input asp-for="EnableCashOnDelivery" class="form-check-input" type="checkbox" />
+                                    <label asp-for="EnableCashOnDelivery" class="form-check-label">تفعيل الدفع عند الاستلام</label>
+                                </div>
+
+                                <div class="mb-3 form-check">
+                                    <input asp-for="EnableCreditCardPayment" class="form-check-input" type="checkbox" />
+                                    <label asp-for="EnableCreditCardPayment" class="form-check-label">تفعيل الدفع ببطاقة الائتمان</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- إعدادات البريد الإلكتروني -->
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h6 class="mb-0">إعدادات البريد الإلكتروني</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label asp-for="SmtpServer" class="form-label">خادم SMTP</label>
+                                    <input asp-for="SmtpServer" class="form-control" />
+                                    <span asp-validation-for="SmtpServer" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="SmtpPort" class="form-label">منفذ SMTP</label>
+                                    <input asp-for="SmtpPort" class="form-control" type="number" />
+                                    <span asp-validation-for="SmtpPort" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="SmtpUsername" class="form-label">اسم المستخدم SMTP</label>
+                                    <input asp-for="SmtpUsername" class="form-control" />
+                                    <span asp-validation-for="SmtpUsername" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="SmtpPassword" class="form-label">كلمة المرور SMTP</label>
+                                    <input asp-for="SmtpPassword" class="form-control" type="password" />
+                                    <span asp-validation-for="SmtpPassword" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3 form-check">
+                                    <input asp-for="SmtpEnableSsl" class="form-check-input" type="checkbox" />
+                                    <label asp-for="SmtpEnableSsl" class="form-check-label">تفعيل SSL</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- إعدادات أخرى -->
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h6 class="mb-0">إعدادات أخرى</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3 form-check">
+                                    <input asp-for="EnableReviews" class="form-check-input" type="checkbox" />
+                                    <label asp-for="EnableReviews" class="form-check-label">تفعيل المراجعات</label>
+                                </div>
+
+                                <div class="mb-3 form-check">
+                                    <input asp-for="AutoApproveReviews" class="form-check-input" type="checkbox" />
+                                    <label asp-for="AutoApproveReviews" class="form-check-label">الموافقة التلقائية على المراجعات</label>
+                                </div>
+
+                                <div class="mb-3 form-check">
+                                    <input asp-for="EnableNewsletter" class="form-check-input" type="checkbox" />
+                                    <label asp-for="EnableNewsletter" class="form-check-label">تفعيل النشرة الإخبارية</label>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="LowStockThreshold" class="form-label">حد المخزون المنخفض</label>
+                                    <input asp-for="LowStockThreshold" class="form-control" type="number" min="1" />
+                                    <span asp-validation-for="LowStockThreshold" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="GoogleAnalyticsId" class="form-label">معرف Google Analytics</label>
+                                    <input asp-for="GoogleAnalyticsId" class="form-control" />
+                                    <span asp-validation-for="GoogleAnalyticsId" class="text-danger"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="GoogleMapsApiKey" class="form-label">مفتاح API لـ Google Maps</label>
+                                    <input asp-for="GoogleMapsApiKey" class="form-control" />
+                                    <span asp-validation-for="GoogleMapsApiKey" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg px-5">
+                        <i class="fas fa-save me-2"></i> حفظ الإعدادات
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // معاينة الشعار
+            $("#logoInput").change(function () {
+                readURL(this, "#logoPreview");
+            });
+
+            // معاينة الأيقونة
+            $("#faviconInput").change(function () {
+                readURL(this, "#faviconPreview");
+            });
+
+            // وظيفة لعرض معاينة الصورة
+            function readURL(input, previewId) {
+                if (input.files && input.files[0]) {
+                    var reader = new FileReader();
+                    reader.onload = function (e) {
+                        $(previewId).attr('src', e.target.result);
+                    }
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+        });
+    </script>
+
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

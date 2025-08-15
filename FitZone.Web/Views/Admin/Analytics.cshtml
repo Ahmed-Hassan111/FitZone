@@ -1,0 +1,927 @@
+@{
+    ViewData["Title"] = "الإحصائيات والتحليلات";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">الإحصائيات والتحليلات</h1>
+        <div>
+            <div class="btn-group">
+                <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-calendar me-1"></i> الفترة الزمنية
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="#" data-range="today">اليوم</a></li>
+                    <li><a class="dropdown-item" href="#" data-range="yesterday">الأمس</a></li>
+                    <li><a class="dropdown-item" href="#" data-range="last7days">آخر 7 أيام</a></li>
+                    <li><a class="dropdown-item active" href="#" data-range="last30days">آخر 30 يوم</a></li>
+                    <li><a class="dropdown-item" href="#" data-range="thisMonth">الشهر الحالي</a></li>
+                    <li><a class="dropdown-item" href="#" data-range="lastMonth">الشهر الماضي</a></li>
+                    <li><a class="dropdown-item" href="#" data-range="thisYear">السنة الحالية</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#" data-range="custom">فترة مخصصة</a></li>
+                </ul>
+            </div>
+            <button type="button" class="btn btn-primary" id="refreshData">
+                <i class="fas fa-sync-alt me-1"></i> تحديث
+            </button>
+        </div>
+    </div>
+
+    <!-- فترة مخصصة -->
+    <div class="card shadow mb-4" id="customDateRange" style="display: none;">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-5">
+                    <label for="startDate" class="form-label">من تاريخ</label>
+                    <input type="date" class="form-control" id="startDate">
+                </div>
+                <div class="col-md-5">
+                    <label for="endDate" class="form-label">إلى تاريخ</label>
+                    <input type="date" class="form-control" id="endDate">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="button" class="btn btn-primary w-100" id="applyCustomRange">تطبيق</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ملخص الإحصائيات -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">إجمالي المبيعات</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalSales">15,000 ج.م</div>
+                            <div class="text-xs text-success mt-2">
+                                <i class="fas fa-arrow-up me-1"></i><span id="salesGrowth">12.5%</span> مقارنة بالفترة السابقة
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">عدد الطلبات</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalOrders">45</div>
+                            <div class="text-xs text-success mt-2">
+                                <i class="fas fa-arrow-up me-1"></i><span id="ordersGrowth">8.3%</span> مقارنة بالفترة السابقة
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-shopping-cart fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">عدد العملاء الجدد</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="newCustomers">12</div>
+                            <div class="text-xs text-success mt-2">
+                                <i class="fas fa-arrow-up me-1"></i><span id="customersGrowth">5.2%</span> مقارنة بالفترة السابقة
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">متوسط قيمة الطلب</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="avgOrderValue">333 ج.م</div>
+                            <div class="text-xs text-danger mt-2">
+                                <i class="fas fa-arrow-down me-1"></i><span id="avgOrderGrowth">2.1%</span> مقارنة بالفترة السابقة
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calculator fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الرسوم البيانية الرئيسية -->
+    <div class="row">
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">تحليل المبيعات</h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end shadow animated--fade-in" aria-labelledby="dropdownMenuLink">
+                            <div class="dropdown-header">خيارات العرض:</div>
+                            <a class="dropdown-item active" href="#" data-view="revenue">الإيرادات</a>
+                            <a class="dropdown-item" href="#" data-view="orders">عدد الطلبات</a>
+                            <a class="dropdown-item" href="#" data-view="customers">العملاء الجدد</a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="#" data-view="download">تحميل الرسم البياني</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area">
+                        <canvas id="salesAnalyticsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">توزيع المبيعات</h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end shadow animated--fade-in" aria-labelledby="dropdownMenuLink">
+                            <div class="dropdown-header">خيارات العرض:</div>
+                            <a class="dropdown-item active" href="#" data-distribution="category">حسب الفئة</a>
+                            <a class="dropdown-item" href="#" data-distribution="payment">حسب طريقة الدفع</a>
+                            <a class="dropdown-item" href="#" data-distribution="status">حسب حالة الطلب</a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="#" data-distribution="download">تحميل الرسم البياني</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-pie pt-4 pb-2">
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center small" id="chartLegend">
+                        <span class="me-2">
+                            <i class="fas fa-circle text-primary"></i> بروتين
+                        </span>
+                        <span class="me-2">
+                            <i class="fas fa-circle text-success"></i> كرياتين
+                        </span>
+                        <span class="me-2">
+                            <i class="fas fa-circle text-info"></i> ما قبل التمرين
+                        </span>
+                        <span class="me-2">
+                            <i class="fas fa-circle text-warning"></i> فيتامينات
+                        </span>
+                        <span class="me-2">
+                            <i class="fas fa-circle text-danger"></i> أخرى
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مؤشرات الأداء الرئيسية -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">مؤشرات الأداء الرئيسية</h6>
+                </div>
+                <div class="card-body">
+                    <h4 class="small font-weight-bold">نسبة التحويل <span class="float-end">3.5%</span></h4>
+                    <div class="progress mb-4">
+                        <div class="progress-bar bg-danger" role="progressbar" style="width: 35%" aria-valuenow="35" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <h4 class="small font-weight-bold">معدل التخلي عن سلة التسوق <span class="float-end">25%</span></h4>
+                    <div class="progress mb-4">
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: 25%" aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <h4 class="small font-weight-bold">معدل العائد على الإعلان <span class="float-end">300%</span></h4>
+                    <div class="progress mb-4">
+                        <div class="progress-bar" role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <h4 class="small font-weight-bold">معدل الاحتفاظ بالعملاء <span class="float-end">60%</span></h4>
+                    <div class="progress mb-4">
+                        <div class="progress-bar bg-info" role="progressbar" style="width: 60%" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <h4 class="small font-weight-bold">رضا العملاء <span class="float-end">85%</span></h4>
+                    <div class="progress">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 85%" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">أفضل المنتجات مبيعاً</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>المنتج</th>
+                                    <th>الكمية المباعة</th>
+                                    <th>الإيرادات</th>
+                                    <th>نسبة النمو</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>بروتين واي جولد ستاندرد</td>
+                                    <td>120</td>
+                                    <td>36,000 ج.م</td>
+                                    <td><span class="text-success"><i class="fas fa-arrow-up me-1"></i>15%</span></td>
+                                </tr>
+                                <tr>
+                                    <td>كرياتين مونوهيدرات</td>
+                                    <td>85</td>
+                                    <td>17,000 ج.م</td>
+                                    <td><span class="text-success"><i class="fas fa-arrow-up me-1"></i>8%</span></td>
+                                </tr>
+                                <tr>
+                                    <td>بري وورك أوت</td>
+                                    <td>65</td>
+                                    <td>13,000 ج.م</td>
+                                    <td><span class="text-danger"><i class="fas fa-arrow-down me-1"></i>3%</span></td>
+                                </tr>
+                                <tr>
+                                    <td>مالتي فيتامين</td>
+                                    <td>50</td>
+                                    <td>7,500 ج.م</td>
+                                    <td><span class="text-success"><i class="fas fa-arrow-up me-1"></i>12%</span></td>
+                                </tr>
+                                <tr>
+                                    <td>أوميجا 3</td>
+                                    <td>45</td>
+                                    <td>6,750 ج.م</td>
+                                    <td><span class="text-success"><i class="fas fa-arrow-up me-1"></i>5%</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- تحليلات متقدمة -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">تحليل سلوك المستخدم</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-bar">
+                        <canvas id="userBehaviorChart"></canvas>
+                    </div>
+                    <hr>
+                    <div class="mt-3">
+                        <h6 class="font-weight-bold">ملاحظات:</h6>
+                        <p class="mb-0">يظهر التحليل أن معظم المستخدمين يتصفحون المنتجات في الفترة المسائية، وأن أعلى معدل للتحويل يكون في يومي الجمعة والسبت. يوصى بتركيز الحملات الإعلانية خلال هذه الأوقات لتحقيق أفضل النتائج.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">مصادر الزيارات</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-pie mb-4">
+                        <canvas id="trafficSourcesChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center small">
+                        <span class="me-2">
+                            <i class="fas fa-circle text-primary"></i> البحث العضوي
+                        </span>
+                        <span class="me-2">
+                            <i class="fas fa-circle text-success"></i> وسائل التواصل الاجتماعي
+                        </span>
+                        <span class="me-2">
+                            <i class="fas fa-circle text-info"></i> الإعلانات المدفوعة
+                        </span>
+                        <span class="me-2">
+                            <i class="fas fa-circle text-warning"></i> الزيارات المباشرة
+                        </span>
+                        <span class="me-2">
+                            <i class="fas fa-circle text-danger"></i> الإحالات
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- تحليل الجغرافيا والأجهزة -->
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">التوزيع الجغرافي للمبيعات</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>المحافظة</th>
+                                    <th>عدد الطلبات</th>
+                                    <th>الإيرادات</th>
+                                    <th>النسبة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>القاهرة</td>
+                                    <td>250</td>
+                                    <td>75,000 ج.م</td>
+                                    <td>35%</td>
+                                </tr>
+                                <tr>
+                                    <td>الإسكندرية</td>
+                                    <td>120</td>
+                                    <td>36,000 ج.م</td>
+                                    <td>18%</td>
+                                </tr>
+                                <tr>
+                                    <td>الجيزة</td>
+                                    <td>100</td>
+                                    <td>30,000 ج.م</td>
+                                    <td>15%</td>
+                                </tr>
+                                <tr>
+                                    <td>المنصورة</td>
+                                    <td>80</td>
+                                    <td>24,000 ج.م</td>
+                                    <td>12%</td>
+                                </tr>
+                                <tr>
+                                    <td>أسيوط</td>
+                                    <td>50</td>
+                                    <td>15,000 ج.م</td>
+                                    <td>8%</td>
+                                </tr>
+                                <tr>
+                                    <td>محافظات أخرى</td>
+                                    <td>80</td>
+                                    <td>24,000 ج.م</td>
+                                    <td>12%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">تحليل الأجهزة</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-pie mb-4">
+                        <canvas id="devicesChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center small">
+                        <span class="me-2">
+                            <i class="fas fa-circle text-primary"></i> الهواتف الذكية
+                        </span>
+                        <span class="me-2">
+                            <i class="fas fa-circle text-success"></i> أجهزة الكمبيوتر
+                        </span>
+                        <span class="me-2">
+                            <i class="fas fa-circle text-info"></i> الأجهزة اللوحية
+                        </span>
+                    </div>
+                    <hr>
+                    <div class="mt-3">
+                        <h6 class="font-weight-bold">ملاحظات:</h6>
+                        <p class="mb-0">يظهر التحليل أن 65% من المبيعات تتم عبر الهواتف الذكية، مما يؤكد أهمية تحسين تجربة المستخدم على الأجهزة المحمولة وتطوير تطبيق للهواتف الذكية.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .chart-area, .chart-bar, .chart-pie {
+            position: relative;
+            height: 20rem;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .chart-area, .chart-bar, .chart-pie {
+                height: 15rem;
+            }
+        }
+
+        .dropdown-item.active, .dropdown-item:active {
+            background-color: #4e73df;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment"></script>
+    <script>
+        $(document).ready(function () {
+            // تهيئة الرسوم البيانية
+            initCharts();
+
+            // تحديث البيانات عند النقر على زر التحديث
+            $('#refreshData').click(function () {
+                updateAllData();
+            });
+
+            // تغيير الفترة الزمنية
+            $('.dropdown-menu a[data-range]').click(function (e) {
+                e.preventDefault();
+                $('.dropdown-menu a[data-range]').removeClass('active');
+                $(this).addClass('active');
+                $('.btn-outline-primary').html('<i class="fas fa-calendar me-1"></i> ' + $(this).text());
+
+                if ($(this).data('range') === 'custom') {
+                    $('#customDateRange').slideDown();
+                } else {
+                    $('#customDateRange').slideUp();
+                    updateAllData($(this).data('range'));
+                }
+            });
+
+            // تطبيق الفترة المخصصة
+            $('#applyCustomRange').click(function () {
+                var startDate = $('#startDate').val();
+                var endDate = $('#endDate').val();
+
+                if (startDate && endDate) {
+                    updateAllData('custom', startDate, endDate);
+                } else {
+                    alert('الرجاء تحديد تاريخ البداية والنهاية');
+                }
+            });
+
+            // تغيير نوع عرض الرسم البياني الرئيسي
+            $('.dropdown-menu a[data-view]').click(function (e) {
+                e.preventDefault();
+                $('.dropdown-menu a[data-view]').removeClass('active');
+                $(this).addClass('active');
+
+                var view = $(this).data('view');
+                if (view === 'download') {
+                    downloadChart('salesAnalyticsChart', 'تحليل-المبيعات');
+                } else {
+                    updateSalesAnalyticsChart(view);
+                }
+            });
+
+            // تغيير نوع عرض رسم توزيع المبيعات
+            $('.dropdown-menu a[data-distribution]').click(function (e) {
+                e.preventDefault();
+                $('.dropdown-menu a[data-distribution]').removeClass('active');
+                $(this).addClass('active');
+
+                var distribution = $(this).data('distribution');
+                if (distribution === 'download') {
+                    downloadChart('distributionChart', 'توزيع-المبيعات');
+                } else {
+                    updateDistributionChart(distribution);
+                }
+            });
+
+            // تهيئة الرسوم البيانية
+            function initCharts() {
+                // رسم بياني لتحليل المبيعات
+                var ctx1 = document.getElementById('salesAnalyticsChart').getContext('2d');
+                window.salesAnalyticsChart = new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30'],
+                        datasets: [{
+                            label: 'الإيرادات (ج.م)',
+                            data: [500, 800, 600, 1200, 1500, 1000, 800, 1300, 1800, 2000, 1500, 1200, 1800, 2200, 2500, 2000, 1800, 2300, 2800, 3000, 2500, 2200, 2800, 3200, 3500, 3000, 2800, 3300, 3800, 4000],
+                            backgroundColor: 'rgba(78, 115, 223, 0.05)',
+                            borderColor: 'rgba(78, 115, 223, 1)',
+                            pointRadius: 3,
+                            pointBackgroundColor: 'rgba(78, 115, 223, 1)',
+                            pointBorderColor: 'rgba(78, 115, 223, 1)',
+                            pointHoverRadius: 5,
+                            pointHoverBackgroundColor: 'rgba(78, 115, 223, 1)',
+                            pointHoverBorderColor: 'rgba(78, 115, 223, 1)',
+                            pointHitRadius: 10,
+                            pointBorderWidth: 2,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        layout: {
+                            padding: {
+                                left: 10,
+                                right: 25,
+                                top: 25,
+                                bottom: 0
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false,
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    maxTicksLimit: 15
+                                }
+                            },
+                            y: {
+                                ticks: {
+                                    maxTicksLimit: 5,
+                                    padding: 10,
+                                    callback: function (value, index, values) {
+                                        return value + ' ج.م';
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgb(234, 236, 244)',
+                                    zeroLineColor: 'rgb(234, 236, 244)',
+                                    drawBorder: false,
+                                    borderDash: [2],
+                                    zeroLineBorderDash: [2]
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                backgroundColor: "rgb(255,255,255)",
+                                bodyColor: "#858796",
+                                titleMarginBottom: 10,
+                                titleColor: '#6e707e',
+                                titleFontSize: 14,
+                                borderColor: '#dddfeb',
+                                borderWidth: 1,
+                                xPadding: 15,
+                                yPadding: 15,
+                                displayColors: false,
+                                intersect: false,
+                                mode: 'index',
+                                caretPadding: 10,
+                                callbacks: {
+                                    label: function (context) {
+                                        var label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += context.parsed.y + ' ج.م';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // رسم بياني لتوزيع المبيعات
+                var ctx2 = document.getElementById('distributionChart').getContext('2d');
+                window.distributionChart = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['بروتين', 'كرياتين', 'ما قبل التمرين', 'فيتامينات', 'أخرى'],
+                        datasets: [{
+                            data: [35, 25, 20, 15, 5],
+                            backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'],
+                            hoverBackgroundColor: ['#2e59d9', '#17a673', '#2c9faf', '#dda20a', '#be2617'],
+                            hoverBorderColor: "rgba(234, 236, 244, 1)",
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                backgroundColor: "rgb(255,255,255)",
+                                bodyColor: "#858796",
+                                borderColor: '#dddfeb',
+                                borderWidth: 1,
+                                xPadding: 15,
+                                yPadding: 15,
+                                displayColors: false,
+                                caretPadding: 10,
+                                callbacks: {
+                                    label: function (context) {
+                                        var label = context.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed !== null) {
+                                            label += context.parsed + '%';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '70%'
+                    }
+                });
+
+                // رسم بياني لسلوك المستخدم
+                var ctx3 = document.getElementById('userBehaviorChart').getContext('2d');
+                window.userBehaviorChart = new Chart(ctx3, {
+                    type: 'bar',
+                    data: {
+                        labels: ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'],
+                        datasets: [
+                            {
+                                label: 'عدد الزيارات',
+                                backgroundColor: '#4e73df',
+                                data: [1500, 1200, 1000, 1100, 1300, 1400, 1800],
+                            },
+                            {
+                                label: 'عدد الطلبات',
+                                backgroundColor: '#1cc88a',
+                                data: [50, 40, 35, 38, 45, 48, 60],
+                            }
+                        ],
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            },
+                            y: {
+                                grid: {
+                                    borderDash: [2],
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    maxTicksLimit: 5
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top'
+                            }
+                        }
+                    }
+                });
+
+                // رسم بياني لمصادر الزيارات
+                var ctx4 = document.getElementById('trafficSourcesChart').getContext('2d');
+                window.trafficSourcesChart = new Chart(ctx4, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['البحث العضوي', 'وسائل التواصل الاجتماعي', 'الإعلانات المدفوعة', 'الزيارات المباشرة', 'الإحالات'],
+                        datasets: [{
+                            data: [40, 25, 20, 10, 5],
+                            backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'],
+                            hoverBackgroundColor: ['#2e59d9', '#17a673', '#2c9faf', '#dda20a', '#be2617'],
+                            hoverBorderColor: "rgba(234, 236, 244, 1)",
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        cutout: '70%'
+                    }
+                });
+
+                // رسم بياني للأجهزة
+                var ctx5 = document.getElementById('devicesChart').getContext('2d');
+                window.devicesChart = new Chart(ctx5, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['الهواتف الذكية', 'أجهزة الكمبيوتر', 'الأجهزة اللوحية'],
+                        datasets: [{
+                            data: [65, 25, 10],
+                            backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc'],
+                            hoverBackgroundColor: ['#2e59d9', '#17a673', '#2c9faf'],
+                            hoverBorderColor: "rgba(234, 236, 244, 1)",
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        cutout: '70%'
+                    }
+                });
+            }
+
+            // تحديث رسم تحليل المبيعات
+            function updateSalesAnalyticsChart(view) {
+                var label, data;
+                switch (view) {
+                    case 'orders':
+                        label = 'عدد الطلبات';
+                        data = [2, 3, 1, 4, 5, 3, 2, 4, 6, 7, 5, 4, 6, 8, 9, 7, 6, 8, 10, 11, 9, 8, 10, 12, 13, 11, 10, 12, 14, 15];
+                        break;
+                    case 'customers':
+                        label = 'العملاء الجدد';
+                        data = [1, 2, 1, 2, 3, 2, 1, 2, 3, 4, 3, 2, 3, 4, 5, 4, 3, 4, 5, 6, 5, 4, 5, 6, 7, 6, 5, 6, 7, 8];
+                        break;
+                    case 'revenue':
+                    default:
+                        label = 'الإيرادات (ج.م)';
+                        data = [500, 800, 600, 1200, 1500, 1000, 800, 1300, 1800, 2000, 1500, 1200, 1800, 2200, 2500, 2000, 1800, 2300, 2800, 3000, 2500, 2200, 2800, 3200, 3500, 3000, 2800, 3300, 3800, 4000];
+                        break;
+                }
+
+                window.salesAnalyticsChart.data.datasets[0].label = label;
+                window.salesAnalyticsChart.data.datasets[0].data = data;
+                window.salesAnalyticsChart.update();
+            }
+
+            // تحديث رسم توزيع المبيعات
+            function updateDistributionChart(distribution) {
+                var labels, data, colors, hoverColors;
+                switch (distribution) {
+                    case 'payment':
+                        labels = ['بطاقة ائتمان', 'الدفع عند الاستلام'];
+                        data = [65, 35];
+                        colors = ['#4e73df', '#1cc88a'];
+                        hoverColors = ['#2e59d9', '#17a673'];
+                        break;
+                    case 'status':
+                        labels = ['تم التسليم', 'قيد الشحن', 'قيد المعالجة', 'قيد الانتظار', 'ملغي'];
+                        data = [50, 20, 15, 10, 5];
+                        colors = ['#1cc88a', '#36b9cc', '#4e73df', '#f6c23e', '#e74a3b'];
+                        hoverColors = ['#17a673', '#2c9faf', '#2e59d9', '#dda20a', '#be2617'];
+                        break;
+                    case 'category':
+                    default:
+                        labels = ['بروتين', 'كرياتين', 'ما قبل التمرين', 'فيتامينات', 'أخرى'];
+                        data = [35, 25, 20, 15, 5];
+                        colors = ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'];
+                        hoverColors = ['#2e59d9', '#17a673', '#2c9faf', '#dda20a', '#be2617'];
+                        break;
+                }
+
+                window.distributionChart.data.labels = labels;
+                window.distributionChart.data.datasets[0].data = data;
+                window.distributionChart.data.datasets[0].backgroundColor = colors;
+                window.distributionChart.data.datasets[0].hoverBackgroundColor = hoverColors;
+                window.distributionChart.update();
+
+                // تحديث المفتاح
+                var legendHtml = '';
+                for (var i = 0; i < labels.length; i++) {
+                    var colorClass;
+                    switch (i % 5) {
+                        case 0: colorClass = 'text-primary'; break;
+                        case 1: colorClass = 'text-success'; break;
+                        case 2: colorClass = 'text-info'; break;
+                        case 3: colorClass = 'text-warning'; break;
+                        case 4: colorClass = 'text-danger'; break;
+                    }
+                    legendHtml += `
+                        <span class="me-2">
+                            <i class="fas fa-circle ${colorClass}"></i> ${labels[i]}
+                        </span>
+                    `;
+                }
+                $('#chartLegend').html(legendHtml);
+            }
+
+            // تحميل الرسم البياني كصورة
+            function downloadChart(chartId, fileName) {
+                var canvas = document.getElementById(chartId);
+                var image = canvas.toDataURL('image/png');
+                var link = document.createElement('a');
+                link.download = fileName + '.png';
+                link.href = image;
+                link.click();
+            }
+
+            // تحديث جميع البيانات
+            function updateAllData(range, startDate, endDate) {
+                // هنا يمكن استدعاء API للحصول على البيانات الفعلية بناءً على الفترة الزمنية
+                // لأغراض العرض، سنستخدم بيانات وهمية
+                console.log('تحديث البيانات للفترة: ' + (range || 'last30days'));
+                if (range === 'custom') {
+                    console.log('من: ' + startDate + ' إلى: ' + endDate);
+                }
+
+                // تحديث بطاقات الملخص بقيم عشوائية
+                $('#totalSales').text(Math.floor(Math.random() * 50000 + 10000) + ' ج.م');
+                $('#totalOrders').text(Math.floor(Math.random() * 100 + 20));
+                $('#newCustomers').text(Math.floor(Math.random() * 30 + 5));
+                $('#avgOrderValue').text(Math.floor(Math.random() * 500 + 200) + ' ج.م');
+
+                // تحديث نسب النمو
+                updateGrowthIndicators();
+
+                // تحديث الرسوم البيانية بقيم عشوائية
+                updateChartsWithRandomData();
+            }
+
+            // تحديث مؤشرات النمو
+            function updateGrowthIndicators() {
+                // توليد قيم عشوائية لنسب النمو
+                var salesGrowth = (Math.random() * 20 - 5).toFixed(1);
+                var ordersGrowth = (Math.random() * 20 - 5).toFixed(1);
+                var customersGrowth = (Math.random() * 20 - 5).toFixed(1);
+                var avgOrderGrowth = (Math.random() * 20 - 5).toFixed(1);
+
+                // تحديث النص والأيقونات
+                updateGrowthIndicator('salesGrowth', salesGrowth);
+                updateGrowthIndicator('ordersGrowth', ordersGrowth);
+                updateGrowthIndicator('customersGrowth', customersGrowth);
+                updateGrowthIndicator('avgOrderGrowth', avgOrderGrowth);
+            }
+
+            // تحديث مؤشر نمو واحد
+            function updateGrowthIndicator(id, value) {
+                var element = $('#' + id);
+                var parentElement = element.parent();
+                var icon = parentElement.find('i');
+
+                element.text(Math.abs(value) + '%');
+
+                if (value >= 0) {
+                    parentElement.removeClass('text-danger').addClass('text-success');
+                    icon.removeClass('fa-arrow-down').addClass('fa-arrow-up');
+                } else {
+                    parentElement.removeClass('text-success').addClass('text-danger');
+                    icon.removeClass('fa-arrow-up').addClass('fa-arrow-down');
+                }
+            }
+
+            // تحديث الرسوم البيانية بقيم عشوائية
+            function updateChartsWithRandomData() {
+                // تحديث رسم تحليل المبيعات
+                var newData = [];
+                for (var i = 0; i < 30; i++) {
+                    newData.push(Math.floor(Math.random() * 3500 + 500));
+                }
+                window.salesAnalyticsChart.data.datasets[0].data = newData;
+                window.salesAnalyticsChart.update();
+
+                // تحديث رسم توزيع المبيعات
+                var newDistribution = [35, 25, 20, 15, 5].map(function(val) {
+                    return Math.max(5, Math.floor(val + (Math.random() * 10 - 5)));
+                });
+                window.distributionChart.data.datasets[0].data = newDistribution;
+                window.distributionChart.update();
+
+                // تحديث رسم سلوك المستخدم
+                var newVisits = [1500, 1200, 1000, 1100, 1300, 1400, 1800].map(function(val) {
+                    return Math.floor(val * (1 + (Math.random() * 0.4 - 0.2)));
+                });
+                var newOrders = [50, 40, 35, 38, 45, 48, 60].map(function(val) {
+                    return Math.floor(val * (1 + (Math.random() * 0.4 - 0.2)));
+                });
+                window.userBehaviorChart.data.datasets[0].data = newVisits;
+                window.userBehaviorChart.data.datasets[1].data = newOrders;
+                window.userBehaviorChart.update();
+            }
+        });
+    </script>
+}

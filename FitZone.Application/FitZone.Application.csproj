@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Microsoft.AspNetCore.Http.Features is now included in .NET 8 framework -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FitZone.Domain\FitZone.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,110 @@
+@model IEnumerable<ProductViewModel>
+@{
+    ViewData["Title"] = "المنتجات";
+    var filter = ViewBag.Filter as ProductFilterViewModel ?? new ProductFilterViewModel();
+}
+
+<div class="container">
+    <h1 class="mb-4">المنتجات</h1>
+
+    <div class="row">
+        <!-- Filter Sidebar -->
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">تصفية المنتجات</h5>
+                </div>
+                <div class="card-body">
+                    <form id="filter-form" asp-controller="Product" asp-action="Index" method="get">
+                        <div class="mb-3">
+                            <label class="form-label">القسم</label>
+                            <select name="Type" class="form-select" onchange="applyFilter()">
+                                <option value="">كل الأقسام</option>
+                                <option value="Clothing" @(filter.Type == "Clothing" ? "selected" : "")>ملابس رياضية</option>
+                                <option value="Equipment" @(filter.Type == "Equipment" ? "selected" : "")>معدات رياضية</option>
+                                <option value="Supplements" @(filter.Type == "Supplements" ? "selected" : "")>مكملات غذائية</option>
+                                <option value="Accessories" @(filter.Type == "Accessories" ? "selected" : "")>إكسسوارات</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">السعر</label>
+                            <div class="row">
+                                <div class="col-6">
+                                    <input type="number" name="MinPrice" class="form-control" placeholder="من" value="@filter.MinPrice">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" name="MaxPrice" class="form-control" placeholder="إلى" value="@filter.MaxPrice">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="bestSellers" name="BestSellersOnly" @(filter.BestSellersOnly ? "checked" : "") onchange="applyFilter()">
+                            <label class="form-check-label" for="bestSellers">الأكثر مبيعاً فقط</label>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">ترتيب حسب</label>
+                            <select name="SortBy" class="form-select" onchange="applyFilter()">
+                                <option value="newest" @(filter.SortBy == "newest" ? "selected" : "")>الأحدث</option>
+                                <option value="price_asc" @(filter.SortBy == "price_asc" ? "selected" : "")>السعر: من الأقل للأعلى</option>
+                                <option value="price_desc" @(filter.SortBy == "price_desc" ? "selected" : "")>السعر: من الأعلى للأقل</option>
+                                <option value="rating" @(filter.SortBy == "rating" ? "selected" : "")>التقييم</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">تطبيق</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="col-md-9">
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    لا توجد منتجات متاحة بناءً على معايير التصفية المحددة.
+                </div>
+            }
+            else
+            {
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                    @foreach (var product in Model)
+                    {
+                        <div class="col">
+                            <div class="card product-card h-100">
+                                <div class="product-img-container">
+                                    <img src="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/no-image.png" : product.ImageUrl)" class="card-img-top product-img" alt="@product.Name">
+                                </div>
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title">@product.Name</h5>
+                                    <div class="product-rating mb-2">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            if (i <= Math.Round(product.AverageRating))
+                                            {
+                                                <i class="fas fa-star"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="far fa-star"></i>
+                                            }
+                                        }
+                                        <span class="text-muted ms-1">(@product.Reviews.Count)</span>
+                                    </div>
+                                    <p class="product-price mb-2">@product.Price.ToString("N2") ج.م</p>
+                                    <div class="mt-auto">
+                                        <a asp-controller="Product" asp-action="Details" asp-route-id="@product.Id" class="btn btn-outline-primary btn-sm">التفاصيل</a>
+                                        <a asp-controller="Cart" asp-action="AddToCart" asp-route-id="@product.Id" class="btn btn-primary btn-sm">أضف للسلة</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

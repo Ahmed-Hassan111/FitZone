@@ -1,0 +1,368 @@
+@model Order
+@{
+    ViewData["Title"] = "تفاصيل الطلب";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">تفاصيل الطلب #@Model.OrderNumber</h1>
+        <a asp-action="Orders" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> العودة إلى قائمة الطلبات
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- معلومات الطلب الأساسية -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">معلومات الطلب</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">رقم الطلب</p>
+                            <p class="font-weight-bold">#@Model.OrderNumber</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">تاريخ الطلب</p>
+                            <p class="font-weight-bold">@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">حالة الطلب</p>
+                            <p>
+                                @switch (Model.Status)
+                                {
+                                    case "Pending":
+                                        <span class="badge bg-warning">قيد الانتظار</span>
+                                        break;
+                                    case "Processing":
+                                        <span class="badge bg-info">قيد المعالجة</span>
+                                        break;
+                                    case "Shipped":
+                                        <span class="badge bg-primary">تم الشحن</span>
+                                        break;
+                                    case "Delivered":
+                                        <span class="badge bg-success">تم التسليم</span>
+                                        break;
+                                    case "Cancelled":
+                                        <span class="badge bg-danger">ملغي</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary">@Model.Status</span>
+                                        break;
+                                }
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">حالة الدفع</p>
+                            <p>
+                                @switch (Model.PaymentStatus)
+                                {
+                                    case "Pending":
+                                        <span class="badge bg-warning">قيد الانتظار</span>
+                                        break;
+                                    case "Paid":
+                                        <span class="badge bg-success">مدفوع</span>
+                                        break;
+                                    case "Failed":
+                                        <span class="badge bg-danger">فشل الدفع</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary">@Model.PaymentStatus</span>
+                                        break;
+                                }
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">طريقة الدفع</p>
+                            <p class="font-weight-bold">
+                                @switch (Model.PaymentMethod)
+                                {
+                                    case "CashOnDelivery":
+                                        <span>الدفع عند الاستلام</span>
+                                        break;
+                                    case "CreditCard":
+                                        <span>بطاقة ائتمان</span>
+                                        break;
+                                    default:
+                                        <span>@Model.PaymentMethod</span>
+                                        break;
+                                }
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">المبلغ الإجمالي</p>
+                            <p class="font-weight-bold">@Model.TotalAmount.ToString("C")</p>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.TrackingNumber) && Model.Status == "Shipped")
+                    {
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <p class="mb-1 text-muted">رقم التتبع</p>
+                                <p class="font-weight-bold">@Model.TrackingNumber</p>
+                            </div>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <p class="mb-1 text-muted">ملاحظات</p>
+                                <p>@Model.Notes</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- معلومات العميل والشحن -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">معلومات العميل والشحن</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">اسم العميل</p>
+                            <p class="font-weight-bold">@Model.FirstName @Model.LastName</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">البريد الإلكتروني</p>
+                            <p class="font-weight-bold">@Model.Email</p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">رقم الهاتف</p>
+                            <p class="font-weight-bold">@Model.PhoneNumber</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">المدينة</p>
+                            <p class="font-weight-bold">@Model.City</p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <p class="mb-1 text-muted">العنوان</p>
+                            <p class="font-weight-bold">@Model.Address</p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">الرمز البريدي</p>
+                            <p class="font-weight-bold">@Model.PostalCode</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- تفاصيل المنتجات -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">المنتجات المطلوبة</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>المنتج</th>
+                            <th>السعر</th>
+                            <th>الكمية</th>
+                            <th>المجموع</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="@item.Product.ImageUrl" alt="@item.Product.Name" class="img-thumbnail me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                        <div>
+                                            <p class="mb-0 font-weight-bold">@item.Product.Name</p>
+                                            <small class="text-muted">@item.Product.Type</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@item.Price.ToString("C")</td>
+                                <td>@item.Quantity</td>
+                                <td>@((item.Price * item.Quantity).ToString("C"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end font-weight-bold">المجموع الفرعي:</td>
+                            <td>@Model.SubTotal.ToString("C")</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end font-weight-bold">رسوم الشحن:</td>
+                            <td>@Model.ShippingFee.ToString("C")</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end font-weight-bold">المجموع الكلي:</td>
+                            <td class="font-weight-bold">@Model.TotalAmount.ToString("C")</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- تحديث حالة الطلب -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">تحديث حالة الطلب</h6>
+        </div>
+        <div class="card-body">
+            <form asp-action="UpdateOrderStatus" method="post">
+                <input type="hidden" name="Id" value="@Model.Id" />
+                <input type="hidden" name="ReturnToDetails" value="true" />
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="status" class="form-label">حالة الطلب</label>
+                        <select id="status" name="Status" class="form-select" required>
+                            <option value="Pending" @(Model.Status == "Pending" ? "selected" : "")>قيد الانتظار</option>
+                            <option value="Processing" @(Model.Status == "Processing" ? "selected" : "")>قيد المعالجة</option>
+                            <option value="Shipped" @(Model.Status == "Shipped" ? "selected" : "")>تم الشحن</option>
+                            <option value="Delivered" @(Model.Status == "Delivered" ? "selected" : "")>تم التسليم</option>
+                            <option value="Cancelled" @(Model.Status == "Cancelled" ? "selected" : "")>ملغي</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <label for="paymentStatus" class="form-label">حالة الدفع</label>
+                        <select id="paymentStatus" name="PaymentStatus" class="form-select" required>
+                            <option value="Pending" @(Model.PaymentStatus == "Pending" ? "selected" : "")>قيد الانتظار</option>
+                            <option value="Paid" @(Model.PaymentStatus == "Paid" ? "selected" : "")>مدفوع</option>
+                            <option value="Failed" @(Model.PaymentStatus == "Failed" ? "selected" : "")>فشل الدفع</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3" id="trackingInfoDiv" style="display: @(Model.Status == "Shipped" ? "block" : "none")">
+                        <label for="trackingNumber" class="form-label">رقم التتبع</label>
+                        <input type="text" id="trackingNumber" name="TrackingNumber" class="form-control" value="@Model.TrackingNumber" />
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="notes" class="form-label">ملاحظات</label>
+                    <textarea id="notes" name="Notes" class="form-control" rows="3">@Model.Notes</textarea>
+                </div>
+                
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- سجل تغييرات الطلب -->
+    @if (Model.OrderStatusHistory != null && Model.OrderStatusHistory.Any())
+    {
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">سجل تغييرات الطلب</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>الحالة السابقة</th>
+                                <th>الحالة الجديدة</th>
+                                <th>بواسطة</th>
+                                <th>ملاحظات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var history in Model.OrderStatusHistory.OrderByDescending(h => h.ChangedDate))
+                            {
+                                <tr>
+                                    <td>@history.ChangedDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        @switch (history.OldStatus)
+                                        {
+                                            case "Pending":
+                                                <span class="badge bg-warning">قيد الانتظار</span>
+                                                break;
+                                            case "Processing":
+                                                <span class="badge bg-info">قيد المعالجة</span>
+                                                break;
+                                            case "Shipped":
+                                                <span class="badge bg-primary">تم الشحن</span>
+                                                break;
+                                            case "Delivered":
+                                                <span class="badge bg-success">تم التسليم</span>
+                                                break;
+                                            case "Cancelled":
+                                                <span class="badge bg-danger">ملغي</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-secondary">@history.OldStatus</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td>
+                                        @switch (history.NewStatus)
+                                        {
+                                            case "Pending":
+                                                <span class="badge bg-warning">قيد الانتظار</span>
+                                                break;
+                                            case "Processing":
+                                                <span class="badge bg-info">قيد المعالجة</span>
+                                                break;
+                                            case "Shipped":
+                                                <span class="badge bg-primary">تم الشحن</span>
+                                                break;
+                                            case "Delivered":
+                                                <span class="badge bg-success">تم التسليم</span>
+                                                break;
+                                            case "Cancelled":
+                                                <span class="badge bg-danger">ملغي</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-secondary">@history.NewStatus</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td>@history.ChangedBy</td>
+                                    <td>@history.Notes</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // إظهار/إخفاء حقل رقم التتبع عند تغيير حالة الطلب إلى "تم الشحن"
+            $('#status').change(function() {
+                if ($(this).val() === 'Shipped') {
+                    $('#trackingInfoDiv').show();
+                } else {
+                    $('#trackingInfoDiv').hide();
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,253 @@
+@model Review
+@{
+    ViewData["Title"] = "تفاصيل المراجعة";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">تفاصيل المراجعة</h1>
+        <a asp-action="Reviews" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> العودة إلى قائمة المراجعات
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- معلومات المراجعة -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">محتوى المراجعة</h6>
+                    <div>
+                        @if (!Model.IsApproved)
+                        {
+                            <form asp-action="ApproveReview" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@Model.Id" />
+                                <input type="hidden" name="returnToDetails" value="true" />
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="fas fa-check"></i> اعتماد المراجعة
+                                </button>
+                            </form>
+                        }
+                        <button type="button" class="btn btn-danger btn-sm ms-2" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                            <i class="fas fa-trash"></i> حذف المراجعة
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="rating-stars me-3">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= Model.Rating)
+                                    {
+                                        <i class="fas fa-star text-warning fa-lg"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="far fa-star text-warning fa-lg"></i>
+                                    }
+                                }
+                            </div>
+                            <span class="h5 mb-0">@Model.Rating من 5</span>
+                        </div>
+                        <div class="review-comment p-3 bg-light rounded">
+                            <p class="mb-0">@Model.Comment</p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">تاريخ النشر</p>
+                            <p class="font-weight-bold">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">الحالة</p>
+                            <p>
+                                @if (Model.IsApproved)
+                                {
+                                    <span class="badge bg-success">معتمد</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning">قيد المراجعة</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+
+                    @if (Model.IsApproved && Model.ApprovedAt.HasValue)
+                    {
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted">تاريخ الاعتماد</p>
+                                <p class="font-weight-bold">@Model.ApprovedAt.Value.ToString("dd/MM/yyyy HH:mm")</p>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.ApprovedBy))
+                            {
+                                <div class="col-md-6">
+                                    <p class="mb-1 text-muted">تم الاعتماد بواسطة</p>
+                                    <p class="font-weight-bold">@Model.ApprovedBy</p>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <!-- إضافة رد على المراجعة -->
+                    @if (Model.IsApproved)
+                    {
+                        <div class="mt-4">
+                            <h6 class="font-weight-bold mb-3">إضافة رد على المراجعة</h6>
+                            <form asp-action="AddReviewReply" method="post">
+                                <input type="hidden" name="reviewId" value="@Model.Id" />
+                                <div class="mb-3">
+                                    <textarea name="replyText" class="form-control" rows="3" placeholder="أدخل ردك على هذه المراجعة...">@(Model.AdminReply ?? "")</textarea>
+                                </div>
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary">
+                                        @(string.IsNullOrEmpty(Model.AdminReply) ? "إضافة رد" : "تحديث الرد")
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- معلومات المنتج والعميل -->
+        <div class="col-lg-4 mb-4">
+            <!-- معلومات المنتج -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">معلومات المنتج</h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <img src="@Model.Product.ImageUrl" alt="@Model.Product.Name" class="img-fluid rounded" style="max-height: 150px; object-fit: contain;">
+                    </div>
+                    <h5 class="text-center mb-3">@Model.Product.Name</h5>
+                    <div class="row mb-2">
+                        <div class="col-6 text-muted">النوع:</div>
+                        <div class="col-6 font-weight-bold">@Model.Product.Type</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-6 text-muted">السعر:</div>
+                        <div class="col-6 font-weight-bold">@Model.Product.Price.ToString("C")</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-6 text-muted">متوسط التقييم:</div>
+                        <div class="col-6">
+                            <div class="rating-stars d-inline-block">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= Model.Product.Rating)
+                                    {
+                                        <i class="fas fa-star text-warning"></i>
+                                    }
+                                    else if (i - 0.5 <= Model.Product.Rating)
+                                    {
+                                        <i class="fas fa-star-half-alt text-warning"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="far fa-star text-warning"></i>
+                                    }
+                                }
+                            </div>
+                            <span class="ms-1">(@Model.Product.Rating)</span>
+                        </div>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="@Url.Action("ProductDetails", new { id = Model.ProductId })" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-eye"></i> عرض المنتج
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- معلومات العميل -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">معلومات العميل</h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="avatar-circle mx-auto">
+                            <span class="initials">@(Model.User.FirstName.Substring(0, 1))@(Model.User.LastName.Substring(0, 1))</span>
+                        </div>
+                    </div>
+                    <h5 class="text-center mb-3">@Model.User.FirstName @Model.User.LastName</h5>
+                    <div class="row mb-2">
+                        <div class="col-5 text-muted">البريد الإلكتروني:</div>
+                        <div class="col-7 font-weight-bold text-truncate">@Model.User.Email</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-5 text-muted">تاريخ التسجيل:</div>
+                        <div class="col-7 font-weight-bold">@Model.User.RegisteredAt.ToString("dd/MM/yyyy")</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-5 text-muted">عدد المراجعات:</div>
+                        <div class="col-7 font-weight-bold">@Model.User.ReviewsCount</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-5 text-muted">عدد الطلبات:</div>
+                        <div class="col-7 font-weight-bold">@Model.User.OrdersCount</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">تأكيد الحذف</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                هل أنت متأكد من رغبتك في حذف هذه المراجعة؟
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <form asp-action="DeleteReview" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="returnToList" value="true" />
+                    <button type="submit" class="btn btn-danger">حذف</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .avatar-circle {
+            width: 80px;
+            height: 80px;
+            background-color: #6c757d;
+            text-align: center;
+            border-radius: 50%;
+            -webkit-border-radius: 50%;
+            -moz-border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .initials {
+            font-size: 32px;
+            line-height: 1;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .review-comment {
+            border-right: 4px solid #4e73df;
+        }
+    </style>
+}

@@ -1,0 +1,283 @@
+@model Product
+@{
+    ViewData["Title"] = "تفاصيل المنتج";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">تفاصيل المنتج</h1>
+        <div>
+            <a asp-action="EditProduct" asp-route-id="@Model.Id" class="btn btn-primary">
+                <i class="fas fa-edit"></i> تعديل
+            </a>
+            <a asp-action="Products" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> العودة إلى قائمة المنتجات
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">صورة المنتج</h6>
+                </div>
+                <div class="card-body text-center">
+                    <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid rounded" style="max-height: 300px;" />
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">معلومات أساسية</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2 row">
+                        <label class="col-sm-4 col-form-label fw-bold">المعرف:</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext">@Model.Id</p>
+                        </div>
+                    </div>
+                    <div class="mb-2 row">
+                        <label class="col-sm-4 col-form-label fw-bold">السعر:</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext">@Model.Price.ToString("C")</p>
+                        </div>
+                    </div>
+                    <div class="mb-2 row">
+                        <label class="col-sm-4 col-form-label fw-bold">المخزون:</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext">
+                                @if (Model.StockQuantity <= 5)
+                                {
+                                    <span class="text-danger">@Model.StockQuantity</span>
+                                }
+                                else
+                                {
+                                    @Model.StockQuantity
+                                }
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mb-2 row">
+                        <label class="col-sm-4 col-form-label fw-bold">النوع:</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext">@Model.Type</p>
+                        </div>
+                    </div>
+                    <div class="mb-2 row">
+                        <label class="col-sm-4 col-form-label fw-bold">التقييم:</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= Model.Rating)
+                                    {
+                                        <i class="fas fa-star text-warning"></i>
+                                    }
+                                    else if (i - 0.5 <= Model.Rating)
+                                    {
+                                        <i class="fas fa-star-half-alt text-warning"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="far fa-star text-warning"></i>
+                                    }
+                                }
+                                (@Model.Rating)
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mb-2 row">
+                        <label class="col-sm-4 col-form-label fw-bold">الأكثر مبيعاً:</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext">
+                                @if (Model.IsBestSeller)
+                                {
+                                    <span class="badge bg-success">نعم</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">لا</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mb-2 row">
+                        <label class="col-sm-4 col-form-label fw-bold">تاريخ الإضافة:</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">تفاصيل المنتج</h6>
+                </div>
+                <div class="card-body">
+                    <h4>@Model.Name</h4>
+                    <p style="white-space: pre-wrap;">@Model.Description</p>
+                    
+                    @if (ViewBag.Keywords != null && ViewBag.Keywords.Count > 0)
+                    {
+                        <div class="mt-4">
+                            <h5>الكلمات المفتاحية:</h5>
+                            <div>
+                                @foreach (var keyword in ViewBag.Keywords)
+                                {
+                                    <span class="badge bg-info me-1 mb-1">@keyword</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">المنتجات ذات الصلة</h6>
+                        </div>
+                        <div class="card-body">
+                            @if (ViewBag.RelatedProducts != null && ViewBag.RelatedProducts.Count > 0)
+                            {
+                                <div class="list-group">
+                                    @foreach (var relatedProduct in ViewBag.RelatedProducts)
+                                    {
+                                        <a asp-action="ProductDetails" asp-route-id="@relatedProduct.Id" class="list-group-item list-group-item-action d-flex align-items-center">
+                                            <img src="@relatedProduct.ImageUrl" alt="@relatedProduct.Name" class="img-thumbnail me-3" style="width: 50px; height: 50px; object-fit: cover;" />
+                                            <div>
+                                                <h6 class="mb-1">@relatedProduct.Name</h6>
+                                                <small>@relatedProduct.Price.ToString("C")</small>
+                                            </div>
+                                        </a>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted">لا توجد منتجات ذات صلة.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">المراجعات</h6>
+                        </div>
+                        <div class="card-body">
+                            @if (ViewBag.Reviews != null && ViewBag.Reviews.Count > 0)
+                            {
+                                <div class="list-group">
+                                    @foreach (var review in ViewBag.Reviews)
+                                    {
+                                        <div class="list-group-item">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <h6 class="mb-1">@review.UserName</h6>
+                                                <small>@review.CreatedAt.ToString("dd/MM/yyyy")</small>
+                                            </div>
+                                            <div class="mb-1">
+                                                @for (int i = 1; i <= 5; i++)
+                                                {
+                                                    if (i <= review.Rating)
+                                                    {
+                                                        <i class="fas fa-star text-warning"></i>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="far fa-star text-warning"></i>
+                                                    }
+                                                }
+                                            </div>
+                                            <p class="mb-1">@review.Comment</p>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted">لا توجد مراجعات لهذا المنتج.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">إحصائيات المبيعات</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-3">
+                            <h5>إجمالي المبيعات</h5>
+                            <h2 class="text-primary">@ViewBag.TotalSales</h2>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <h5>إجمالي الإيرادات</h5>
+                            <h2 class="text-success">@ViewBag.TotalRevenue.ToString("C")</h2>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <h5>عدد المراجعات</h5>
+                            <h2 class="text-info">@(ViewBag.Reviews != null ? ViewBag.Reviews.Count : 0)</h2>
+                        </div>
+                    </div>
+                    
+                    @if (ViewBag.MonthlySalesData != null)
+                    {
+                        <div class="mt-4">
+                            <canvas id="productSalesChart"></canvas>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (ViewBag.MonthlySalesData != null)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            // بيانات المبيعات الشهرية للمنتج
+            var salesData = @Html.Raw(Json.Serialize(ViewBag.MonthlySalesData));
+            var months = @Html.Raw(Json.Serialize(ViewBag.Months));
+            
+            // إعداد الرسم البياني للمبيعات
+            var ctx = document.getElementById('productSalesChart').getContext('2d');
+            var salesChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'مبيعات المنتج الشهرية',
+                        data: salesData,
+                        backgroundColor: 'rgba(78, 115, 223, 0.5)',
+                        borderColor: 'rgba(78, 115, 223, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+    }
+}

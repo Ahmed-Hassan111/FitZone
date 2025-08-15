@@ -1,0 +1,956 @@
+@{
+    ViewData["Title"] = "التقارير والإحصائيات";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">التقارير والإحصائيات</h1>
+        <div>
+            <div class="btn-group">
+                <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-download me-1"></i> تصدير
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="#" id="exportPdf"><i class="fas fa-file-pdf me-2"></i>PDF</a></li>
+                    <li><a class="dropdown-item" href="#" id="exportExcel"><i class="fas fa-file-excel me-2"></i>Excel</a></li>
+                    <li><a class="dropdown-item" href="#" id="exportCsv"><i class="fas fa-file-csv me-2"></i>CSV</a></li>
+                </ul>
+            </div>
+            <button type="button" class="btn btn-outline-primary" id="printReport">
+                <i class="fas fa-print me-1"></i> طباعة
+            </button>
+        </div>
+    </div>
+
+    <!-- فلاتر التقارير -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">فلاتر التقارير</h6>
+        </div>
+        <div class="card-body">
+            <form id="reportFilters">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label for="reportType" class="form-label">نوع التقرير</label>
+                        <select class="form-select" id="reportType" name="reportType">
+                            <option value="sales">تقرير المبيعات</option>
+                            <option value="products">تقرير المنتجات</option>
+                            <option value="customers">تقرير العملاء</option>
+                            <option value="inventory">تقرير المخزون</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="dateRange" class="form-label">الفترة الزمنية</label>
+                        <select class="form-select" id="dateRange" name="dateRange">
+                            <option value="today">اليوم</option>
+                            <option value="yesterday">الأمس</option>
+                            <option value="last7days">آخر 7 أيام</option>
+                            <option value="last30days" selected>آخر 30 يوم</option>
+                            <option value="thisMonth">الشهر الحالي</option>
+                            <option value="lastMonth">الشهر الماضي</option>
+                            <option value="thisYear">السنة الحالية</option>
+                            <option value="custom">فترة مخصصة</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3 date-range-custom" style="display: none;">
+                        <label for="startDate" class="form-label">من تاريخ</label>
+                        <input type="date" class="form-control" id="startDate" name="startDate">
+                    </div>
+                    <div class="col-md-3 mb-3 date-range-custom" style="display: none;">
+                        <label for="endDate" class="form-label">إلى تاريخ</label>
+                        <input type="date" class="form-control" id="endDate" name="endDate">
+                    </div>
+                </div>
+
+                <div class="row sales-filters">
+                    <div class="col-md-3 mb-3">
+                        <label for="paymentMethod" class="form-label">طريقة الدفع</label>
+                        <select class="form-select" id="paymentMethod" name="paymentMethod">
+                            <option value="all">الكل</option>
+                            <option value="creditCard">بطاقة ائتمان</option>
+                            <option value="cod">الدفع عند الاستلام</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="orderStatus" class="form-label">حالة الطلب</label>
+                        <select class="form-select" id="orderStatus" name="orderStatus">
+                            <option value="all">الكل</option>
+                            <option value="pending">قيد الانتظار</option>
+                            <option value="processing">قيد المعالجة</option>
+                            <option value="shipped">تم الشحن</option>
+                            <option value="delivered">تم التسليم</option>
+                            <option value="cancelled">ملغي</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row products-filters" style="display: none;">
+                    <div class="col-md-3 mb-3">
+                        <label for="productType" class="form-label">نوع المنتج</label>
+                        <select class="form-select" id="productType" name="productType">
+                            <option value="all">الكل</option>
+                            <option value="Protein">بروتين</option>
+                            <option value="Creatine">كرياتين</option>
+                            <option value="PreWorkout">ما قبل التمرين</option>
+                            <option value="Vitamins">فيتامينات</option>
+                            <option value="WeightGainer">زيادة الوزن</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="stockStatus" class="form-label">حالة المخزون</label>
+                        <select class="form-select" id="stockStatus" name="stockStatus">
+                            <option value="all">الكل</option>
+                            <option value="inStock">متوفر</option>
+                            <option value="lowStock">مخزون منخفض</option>
+                            <option value="outOfStock">نفذ من المخزون</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row customers-filters" style="display: none;">
+                    <div class="col-md-3 mb-3">
+                        <label for="customerStatus" class="form-label">حالة العميل</label>
+                        <select class="form-select" id="customerStatus" name="customerStatus">
+                            <option value="all">الكل</option>
+                            <option value="active">نشط</option>
+                            <option value="inactive">غير نشط</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="customerType" class="form-label">نوع العميل</label>
+                        <select class="form-select" id="customerType" name="customerType">
+                            <option value="all">الكل</option>
+                            <option value="new">جديد</option>
+                            <option value="returning">عائد</option>
+                            <option value="vip">VIP</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row inventory-filters" style="display: none;">
+                    <div class="col-md-3 mb-3">
+                        <label for="inventoryStatus" class="form-label">حالة المخزون</label>
+                        <select class="form-select" id="inventoryStatus" name="inventoryStatus">
+                            <option value="all">الكل</option>
+                            <option value="inStock">متوفر</option>
+                            <option value="lowStock">مخزون منخفض</option>
+                            <option value="outOfStock">نفذ من المخزون</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="sortBy" class="form-label">ترتيب حسب</label>
+                        <select class="form-select" id="sortBy" name="sortBy">
+                            <option value="name">الاسم</option>
+                            <option value="stockAsc">المخزون (تصاعدي)</option>
+                            <option value="stockDesc">المخزون (تنازلي)</option>
+                            <option value="priceAsc">السعر (تصاعدي)</option>
+                            <option value="priceDesc">السعر (تنازلي)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <button type="button" class="btn btn-secondary" id="resetFilters">إعادة تعيين</button>
+                    <button type="submit" class="btn btn-primary">تطبيق الفلاتر</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ملخص التقرير -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">إجمالي المبيعات</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalSales">15,000 ج.م</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">عدد الطلبات</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalOrders">45</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-shopping-cart fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">متوسط قيمة الطلب</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="avgOrderValue">333 ج.م</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calculator fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">نسبة التحويل</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="conversionRate">3.5%</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-percent fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الرسوم البيانية -->
+    <div class="row">
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">المبيعات الشهرية</h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end shadow animated--fade-in" aria-labelledby="dropdownMenuLink">
+                            <div class="dropdown-header">خيارات الرسم البياني:</div>
+                            <a class="dropdown-item" href="#" id="viewYearly">عرض سنوي</a>
+                            <a class="dropdown-item" href="#" id="viewQuarterly">عرض ربع سنوي</a>
+                            <a class="dropdown-item" href="#" id="viewMonthly">عرض شهري</a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="#" id="downloadChart">تحميل الرسم البياني</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area">
+                        <canvas id="monthlySalesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">توزيع المبيعات حسب المنتج</h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end shadow animated--fade-in" aria-labelledby="dropdownMenuLink">
+                            <div class="dropdown-header">خيارات الرسم البياني:</div>
+                            <a class="dropdown-item" href="#" id="viewByProduct">حسب المنتج</a>
+                            <a class="dropdown-item" href="#" id="viewByCategory">حسب الفئة</a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="#" id="downloadPieChart">تحميل الرسم البياني</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-pie pt-4 pb-2">
+                        <canvas id="salesDistributionChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center small">
+                        <span class="me-2">
+                            <i class="fas fa-circle text-primary"></i> بروتين
+                        </span>
+                        <span class="me-2">
+                            <i class="fas fa-circle text-success"></i> كرياتين
+                        </span>
+                        <span class="me-2">
+                            <i class="fas fa-circle text-info"></i> ما قبل التمرين
+                        </span>
+                        <span class="me-2">
+                            <i class="fas fa-circle text-warning"></i> فيتامينات
+                        </span>
+                        <span class="me-2">
+                            <i class="fas fa-circle text-danger"></i> أخرى
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- جدول البيانات التفصيلية -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">البيانات التفصيلية</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead id="tableHead">
+                        <!-- سيتم تحديث العناوين ديناميكياً بناءً على نوع التقرير -->
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- سيتم تحديث البيانات ديناميكياً بناءً على نوع التقرير -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+    <style>
+        .chart-area {
+            height: 300px;
+        }
+
+        .chart-pie {
+            height: 250px;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            .print-only {
+                display: block !important;
+            }
+
+            .container-fluid {
+                width: 100%;
+                padding: 0;
+            }
+        }
+
+        .print-only {
+            display: none;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        $(document).ready(function () {
+            // تهيئة الرسوم البيانية
+            initCharts();
+
+            // تهيئة جدول البيانات
+            initDataTable();
+
+            // إظهار/إخفاء الفلاتر بناءً على نوع التقرير
+            $('#reportType').change(function () {
+                var reportType = $(this).val();
+                $('.sales-filters, .products-filters, .customers-filters, .inventory-filters').hide();
+                $('.' + reportType + '-filters').show();
+                updateTableHeaders(reportType);
+                updateTableData(reportType);
+            });
+
+            // إظهار/إخفاء حقول التاريخ المخصص
+            $('#dateRange').change(function () {
+                if ($(this).val() === 'custom') {
+                    $('.date-range-custom').show();
+                } else {
+                    $('.date-range-custom').hide();
+                }
+            });
+
+            // إعادة تعيين الفلاتر
+            $('#resetFilters').click(function () {
+                $('#reportFilters')[0].reset();
+                $('.date-range-custom').hide();
+                var reportType = $('#reportType').val();
+                $('.sales-filters, .products-filters, .customers-filters, .inventory-filters').hide();
+                $('.' + reportType + '-filters').show();
+                updateTableHeaders(reportType);
+                updateTableData(reportType);
+            });
+
+            // تطبيق الفلاتر
+            $('#reportFilters').submit(function (e) {
+                e.preventDefault();
+                var reportType = $('#reportType').val();
+                updateCharts(reportType);
+                updateTableData(reportType);
+                updateSummaryCards(reportType);
+            });
+
+            // طباعة التقرير
+            $('#printReport').click(function () {
+                window.print();
+            });
+
+            // تصدير التقرير
+            $('#exportPdf').click(function () {
+                alert('جاري تصدير التقرير بصيغة PDF...');
+                // هنا يمكن إضافة كود لتصدير التقرير بصيغة PDF
+            });
+
+            $('#exportExcel').click(function () {
+                alert('جاري تصدير التقرير بصيغة Excel...');
+                // هنا يمكن إضافة كود لتصدير التقرير بصيغة Excel
+            });
+
+            $('#exportCsv').click(function () {
+                alert('جاري تصدير التقرير بصيغة CSV...');
+                // هنا يمكن إضافة كود لتصدير التقرير بصيغة CSV
+            });
+
+            // تحميل الرسوم البيانية
+            $('#downloadChart').click(function () {
+                var canvas = document.getElementById('monthlySalesChart');
+                var image = canvas.toDataURL('image/png');
+                var link = document.createElement('a');
+                link.download = 'monthly-sales-chart.png';
+                link.href = image;
+                link.click();
+            });
+
+            $('#downloadPieChart').click(function () {
+                var canvas = document.getElementById('salesDistributionChart');
+                var image = canvas.toDataURL('image/png');
+                var link = document.createElement('a');
+                link.download = 'sales-distribution-chart.png';
+                link.href = image;
+                link.click();
+            });
+
+            // تغيير عرض الرسم البياني
+            $('#viewYearly').click(function () {
+                updateMonthlySalesChart('yearly');
+            });
+
+            $('#viewQuarterly').click(function () {
+                updateMonthlySalesChart('quarterly');
+            });
+
+            $('#viewMonthly').click(function () {
+                updateMonthlySalesChart('monthly');
+            });
+
+            $('#viewByProduct').click(function () {
+                updateSalesDistributionChart('product');
+            });
+
+            $('#viewByCategory').click(function () {
+                updateSalesDistributionChart('category');
+            });
+
+            // تحديث عناوين الجدول بناءً على نوع التقرير
+            function updateTableHeaders(reportType) {
+                var headers = '';
+                switch (reportType) {
+                    case 'sales':
+                        headers = `
+                            <tr>
+                                <th>رقم الطلب</th>
+                                <th>العميل</th>
+                                <th>تاريخ الطلب</th>
+                                <th>المبلغ</th>
+                                <th>طريقة الدفع</th>
+                                <th>حالة الدفع</th>
+                                <th>حالة الطلب</th>
+                            </tr>
+                        `;
+                        break;
+                    case 'products':
+                        headers = `
+                            <tr>
+                                <th>المنتج</th>
+                                <th>النوع</th>
+                                <th>السعر</th>
+                                <th>الكمية المباعة</th>
+                                <th>الإيرادات</th>
+                                <th>المخزون الحالي</th>
+                                <th>التقييم</th>
+                            </tr>
+                        `;
+                        break;
+                    case 'customers':
+                        headers = `
+                            <tr>
+                                <th>العميل</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>تاريخ التسجيل</th>
+                                <th>عدد الطلبات</th>
+                                <th>إجمالي المشتريات</th>
+                                <th>آخر طلب</th>
+                                <th>الحالة</th>
+                            </tr>
+                        `;
+                        break;
+                    case 'inventory':
+                        headers = `
+                            <tr>
+                                <th>المنتج</th>
+                                <th>النوع</th>
+                                <th>السعر</th>
+                                <th>المخزون الحالي</th>
+                                <th>الحد الأدنى للمخزون</th>
+                                <th>حالة المخزون</th>
+                                <th>آخر تحديث</th>
+                            </tr>
+                        `;
+                        break;
+                }
+                $('#tableHead').html(headers);
+            }
+
+            // تحديث بيانات الجدول بناءً على نوع التقرير
+            function updateTableData(reportType) {
+                var rows = '';
+                // هنا يمكن استدعاء API للحصول على البيانات الفعلية
+                // لأغراض العرض، سنستخدم بيانات وهمية
+                switch (reportType) {
+                    case 'sales':
+                        for (var i = 1; i <= 10; i++) {
+                            rows += `
+                                <tr>
+                                    <td>#${10000 + i}</td>
+                                    <td>أحمد محمد</td>
+                                    <td>${moment().subtract(i, 'days').format('DD/MM/YYYY')}</td>
+                                    <td>${Math.floor(Math.random() * 1000) + 200} ج.م</td>
+                                    <td>${Math.random() > 0.5 ? 'بطاقة ائتمان' : 'الدفع عند الاستلام'}</td>
+                                    <td>${Math.random() > 0.3 ? '<span class="badge bg-success">مدفوع</span>' : '<span class="badge bg-warning">قيد الانتظار</span>'}</td>
+                                    <td>
+                                        ${(() => {
+                                            var rand = Math.random();
+                                            if (rand < 0.2) return '<span class="badge bg-secondary">قيد الانتظار</span>';
+                                            if (rand < 0.4) return '<span class="badge bg-primary">قيد المعالجة</span>';
+                                            if (rand < 0.6) return '<span class="badge bg-info">تم الشحن</span>';
+                                            if (rand < 0.9) return '<span class="badge bg-success">تم التسليم</span>';
+                                            return '<span class="badge bg-danger">ملغي</span>';
+                                        })()}
+                                    </td>
+                                </tr>
+                            `;
+                        }
+                        break;
+                    case 'products':
+                        var products = ['بروتين واي', 'كرياتين مونوهيدرات', 'بري وورك أوت', 'مالتي فيتامين', 'ماس جينر', 'أوميجا 3', 'زنك', 'جلوتامين', 'BCAA', 'بروتين كازين'];
+                        var types = ['بروتين', 'كرياتين', 'ما قبل التمرين', 'فيتامينات', 'زيادة الوزن'];
+                        for (var i = 0; i < 10; i++) {
+                            var price = Math.floor(Math.random() * 500) + 100;
+                            var quantity = Math.floor(Math.random() * 50) + 5;
+                            rows += `
+                                <tr>
+                                    <td>${products[i]}</td>
+                                    <td>${types[i % 5]}</td>
+                                    <td>${price} ج.م</td>
+                                    <td>${quantity}</td>
+                                    <td>${price * quantity} ج.م</td>
+                                    <td>${Math.floor(Math.random() * 100) + 10}</td>
+                                    <td>${(Math.random() * 2 + 3).toFixed(1)}/5</td>
+                                </tr>
+                            `;
+                        }
+                        break;
+                    case 'customers':
+                        var names = ['أحمد محمد', 'محمد علي', 'علي إبراهيم', 'إبراهيم أحمد', 'عمر خالد', 'خالد محمود', 'محمود سامي', 'سامي حسن', 'حسن عمر', 'عمرو سعيد'];
+                        for (var i = 0; i < 10; i++) {
+                            var orderCount = Math.floor(Math.random() * 10) + 1;
+                            var totalPurchases = orderCount * (Math.floor(Math.random() * 500) + 200);
+                            rows += `
+                                <tr>
+                                    <td>${names[i]}</td>
+                                    <td>user${i + 1}@example.com</td>
+                                    <td>${moment().subtract(Math.floor(Math.random() * 365), 'days').format('DD/MM/YYYY')}</td>
+                                    <td>${orderCount}</td>
+                                    <td>${totalPurchases} ج.م</td>
+                                    <td>${moment().subtract(Math.floor(Math.random() * 30), 'days').format('DD/MM/YYYY')}</td>
+                                    <td>${Math.random() > 0.2 ? '<span class="badge bg-success">نشط</span>' : '<span class="badge bg-danger">غير نشط</span>'}</td>
+                                </tr>
+                            `;
+                        }
+                        break;
+                    case 'inventory':
+                        var products = ['بروتين واي', 'كرياتين مونوهيدرات', 'بري وورك أوت', 'مالتي فيتامين', 'ماس جينر', 'أوميجا 3', 'زنك', 'جلوتامين', 'BCAA', 'بروتين كازين'];
+                        var types = ['بروتين', 'كرياتين', 'ما قبل التمرين', 'فيتامينات', 'زيادة الوزن'];
+                        for (var i = 0; i < 10; i++) {
+                            var stock = Math.floor(Math.random() * 100);
+                            var minStock = 15;
+                            var status = '';
+                            if (stock === 0) {
+                                status = '<span class="badge bg-danger">نفذ من المخزون</span>';
+                            } else if (stock < minStock) {
+                                status = '<span class="badge bg-warning">مخزون منخفض</span>';
+                            } else {
+                                status = '<span class="badge bg-success">متوفر</span>';
+                            }
+                            rows += `
+                                <tr>
+                                    <td>${products[i]}</td>
+                                    <td>${types[i % 5]}</td>
+                                    <td>${Math.floor(Math.random() * 500) + 100} ج.م</td>
+                                    <td>${stock}</td>
+                                    <td>${minStock}</td>
+                                    <td>${status}</td>
+                                    <td>${moment().subtract(Math.floor(Math.random() * 30), 'days').format('DD/MM/YYYY')}</td>
+                                </tr>
+                            `;
+                        }
+                        break;
+                }
+                $('#tableBody').html(rows);
+
+                // إعادة تهيئة جدول البيانات
+                if ($.fn.DataTable.isDataTable('#dataTable')) {
+                    $('#dataTable').DataTable().destroy();
+                }
+                initDataTable();
+            }
+
+            // تحديث بطاقات الملخص
+            function updateSummaryCards(reportType) {
+                // هنا يمكن استدعاء API للحصول على البيانات الفعلية
+                // لأغراض العرض، سنستخدم بيانات وهمية
+                switch (reportType) {
+                    case 'sales':
+                        $('#totalSales').text(Math.floor(Math.random() * 50000) + 10000 + ' ج.م');
+                        $('#totalOrders').text(Math.floor(Math.random() * 100) + 20);
+                        $('#avgOrderValue').text(Math.floor(Math.random() * 500) + 200 + ' ج.م');
+                        $('#conversionRate').text((Math.random() * 5 + 1).toFixed(1) + '%');
+                        break;
+                    case 'products':
+                        $('#totalSales').text(Math.floor(Math.random() * 50000) + 10000 + ' ج.م');
+                        $('#totalOrders').text(Math.floor(Math.random() * 500) + 100);
+                        $('#avgOrderValue').text(Math.floor(Math.random() * 10) + 5 + ' منتجات');
+                        $('#conversionRate').text((Math.random() * 5 + 1).toFixed(1) + '%');
+                        break;
+                    case 'customers':
+                        $('#totalSales').text(Math.floor(Math.random() * 50000) + 10000 + ' ج.م');
+                        $('#totalOrders').text(Math.floor(Math.random() * 100) + 20);
+                        $('#avgOrderValue').text(Math.floor(Math.random() * 500) + 200 + ' ج.م');
+                        $('#conversionRate').text((Math.random() * 5 + 1).toFixed(1) + '%');
+                        break;
+                    case 'inventory':
+                        $('#totalSales').text(Math.floor(Math.random() * 1000) + 100 + ' منتج');
+                        $('#totalOrders').text(Math.floor(Math.random() * 50) + 10 + ' منتج');
+                        $('#avgOrderValue').text(Math.floor(Math.random() * 50) + 10 + ' منتج');
+                        $('#conversionRate').text((Math.random() * 20 + 70).toFixed(1) + '%');
+                        break;
+                }
+            }
+
+            // تهيئة الرسوم البيانية
+            function initCharts() {
+                // رسم بياني للمبيعات الشهرية
+                var ctx1 = document.getElementById('monthlySalesChart').getContext('2d');
+                window.monthlySalesChart = new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+                        datasets: [{
+                            label: 'المبيعات الشهرية',
+                            data: [5000, 8000, 7000, 9000, 12000, 15000, 14000, 16000, 18000, 17000, 19000, 20000],
+                            backgroundColor: 'rgba(78, 115, 223, 0.05)',
+                            borderColor: 'rgba(78, 115, 223, 1)',
+                            pointRadius: 3,
+                            pointBackgroundColor: 'rgba(78, 115, 223, 1)',
+                            pointBorderColor: 'rgba(78, 115, 223, 1)',
+                            pointHoverRadius: 5,
+                            pointHoverBackgroundColor: 'rgba(78, 115, 223, 1)',
+                            pointHoverBorderColor: 'rgba(78, 115, 223, 1)',
+                            pointHitRadius: 10,
+                            pointBorderWidth: 2,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        layout: {
+                            padding: {
+                                left: 10,
+                                right: 25,
+                                top: 25,
+                                bottom: 0
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false,
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    maxTicksLimit: 12
+                                }
+                            },
+                            y: {
+                                ticks: {
+                                    maxTicksLimit: 5,
+                                    padding: 10,
+                                    callback: function (value, index, values) {
+                                        return value + ' ج.م';
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgb(234, 236, 244)',
+                                    zeroLineColor: 'rgb(234, 236, 244)',
+                                    drawBorder: false,
+                                    borderDash: [2],
+                                    zeroLineBorderDash: [2]
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                backgroundColor: "rgb(255,255,255)",
+                                bodyColor: "#858796",
+                                titleMarginBottom: 10,
+                                titleColor: '#6e707e',
+                                titleFontSize: 14,
+                                borderColor: '#dddfeb',
+                                borderWidth: 1,
+                                xPadding: 15,
+                                yPadding: 15,
+                                displayColors: false,
+                                intersect: false,
+                                mode: 'index',
+                                caretPadding: 10,
+                                callbacks: {
+                                    label: function (context) {
+                                        var label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += context.parsed.y + ' ج.م';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // رسم بياني لتوزيع المبيعات حسب المنتج
+                var ctx2 = document.getElementById('salesDistributionChart').getContext('2d');
+                window.salesDistributionChart = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['بروتين', 'كرياتين', 'ما قبل التمرين', 'فيتامينات', 'أخرى'],
+                        datasets: [{
+                            data: [35, 25, 20, 15, 5],
+                            backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'],
+                            hoverBackgroundColor: ['#2e59d9', '#17a673', '#2c9faf', '#dda20a', '#be2617'],
+                            hoverBorderColor: "rgba(234, 236, 244, 1)",
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                backgroundColor: "rgb(255,255,255)",
+                                bodyColor: "#858796",
+                                borderColor: '#dddfeb',
+                                borderWidth: 1,
+                                xPadding: 15,
+                                yPadding: 15,
+                                displayColors: false,
+                                caretPadding: 10,
+                                callbacks: {
+                                    label: function (context) {
+                                        var label = context.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed !== null) {
+                                            label += context.parsed + '%';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '70%'
+                    }
+                });
+            }
+
+            // تحديث الرسم البياني للمبيعات الشهرية
+            function updateMonthlySalesChart(viewType) {
+                var labels, data;
+                switch (viewType) {
+                    case 'yearly':
+                        labels = ['2018', '2019', '2020', '2021', '2022', '2023'];
+                        data = [80000, 120000, 150000, 180000, 210000, 250000];
+                        break;
+                    case 'quarterly':
+                        labels = ['الربع الأول 2022', 'الربع الثاني 2022', 'الربع الثالث 2022', 'الربع الرابع 2022', 'الربع الأول 2023', 'الربع الثاني 2023', 'الربع الثالث 2023', 'الربع الرابع 2023'];
+                        data = [40000, 50000, 60000, 70000, 65000, 75000, 85000, 95000];
+                        break;
+                    case 'monthly':
+                    default:
+                        labels = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+                        data = [5000, 8000, 7000, 9000, 12000, 15000, 14000, 16000, 18000, 17000, 19000, 20000];
+                        break;
+                }
+
+                window.monthlySalesChart.data.labels = labels;
+                window.monthlySalesChart.data.datasets[0].data = data;
+                window.monthlySalesChart.update();
+            }
+
+            // تحديث الرسم البياني لتوزيع المبيعات
+            function updateSalesDistributionChart(viewType) {
+                var labels, data, colors, hoverColors;
+                switch (viewType) {
+                    case 'category':
+                        labels = ['مكملات غذائية', 'ملابس رياضية', 'معدات رياضية', 'أغذية صحية', 'أخرى'];
+                        data = [45, 20, 15, 15, 5];
+                        colors = ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'];
+                        hoverColors = ['#2e59d9', '#17a673', '#2c9faf', '#dda20a', '#be2617'];
+                        break;
+                    case 'product':
+                    default:
+                        labels = ['بروتين', 'كرياتين', 'ما قبل التمرين', 'فيتامينات', 'أخرى'];
+                        data = [35, 25, 20, 15, 5];
+                        colors = ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'];
+                        hoverColors = ['#2e59d9', '#17a673', '#2c9faf', '#dda20a', '#be2617'];
+                        break;
+                }
+
+                window.salesDistributionChart.data.labels = labels;
+                window.salesDistributionChart.data.datasets[0].data = data;
+                window.salesDistributionChart.data.datasets[0].backgroundColor = colors;
+                window.salesDistributionChart.data.datasets[0].hoverBackgroundColor = hoverColors;
+                window.salesDistributionChart.update();
+
+                // تحديث المفتاح
+                var legendHtml = '';
+                for (var i = 0; i < labels.length; i++) {
+                    legendHtml += `
+                        <span class="me-2">
+                            <i class="fas fa-circle" style="color: ${colors[i]}"></i> ${labels[i]}
+                        </span>
+                    `;
+                }
+                $('.small').html(legendHtml);
+            }
+
+            // تحديث الرسوم البيانية بناءً على نوع التقرير
+            function updateCharts(reportType) {
+                // هنا يمكن استدعاء API للحصول على البيانات الفعلية
+                // لأغراض العرض، سنستخدم بيانات وهمية
+                switch (reportType) {
+                    case 'sales':
+                        updateMonthlySalesChart('monthly');
+                        updateSalesDistributionChart('product');
+                        break;
+                    case 'products':
+                        // تحديث الرسم البياني للمبيعات الشهرية ليعرض مبيعات المنتجات
+                        window.monthlySalesChart.data.datasets[0].label = 'مبيعات المنتجات';
+                        window.monthlySalesChart.data.datasets[0].data = [200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750];
+                        window.monthlySalesChart.update();
+
+                        // تحديث الرسم البياني لتوزيع المبيعات ليعرض توزيع المنتجات
+                        updateSalesDistributionChart('product');
+                        break;
+                    case 'customers':
+                        // تحديث الرسم البياني للمبيعات الشهرية ليعرض عدد العملاء الجدد
+                        window.monthlySalesChart.data.datasets[0].label = 'العملاء الجدد';
+                        window.monthlySalesChart.data.datasets[0].data = [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75];
+                        window.monthlySalesChart.update();
+
+                        // تحديث الرسم البياني لتوزيع المبيعات ليعرض توزيع العملاء
+                        window.salesDistributionChart.data.labels = ['عملاء جدد', 'عملاء عائدون', 'عملاء VIP', 'عملاء غير نشطين'];
+                        window.salesDistributionChart.data.datasets[0].data = [40, 35, 15, 10];
+                        window.salesDistributionChart.data.datasets[0].backgroundColor = ['#4e73df', '#1cc88a', '#f6c23e', '#e74a3b'];
+                        window.salesDistributionChart.data.datasets[0].hoverBackgroundColor = ['#2e59d9', '#17a673', '#dda20a', '#be2617'];
+                        window.salesDistributionChart.update();
+
+                        // تحديث المفتاح
+                        var legendHtml = `
+                            <span class="me-2">
+                                <i class="fas fa-circle text-primary"></i> عملاء جدد
+                            </span>
+                            <span class="me-2">
+                                <i class="fas fa-circle text-success"></i> عملاء عائدون
+                            </span>
+                            <span class="me-2">
+                                <i class="fas fa-circle text-warning"></i> عملاء VIP
+                            </span>
+                            <span class="me-2">
+                                <i class="fas fa-circle text-danger"></i> عملاء غير نشطين
+                            </span>
+                        `;
+                        $('.small').html(legendHtml);
+                        break;
+                    case 'inventory':
+                        // تحديث الرسم البياني للمبيعات الشهرية ليعرض حركة المخزون
+                        window.monthlySalesChart.data.datasets[0].label = 'حركة المخزون';
+                        window.monthlySalesChart.data.datasets[0].data = [100, 120, 110, 130, 150, 140, 160, 170, 180, 190, 200, 210];
+                        window.monthlySalesChart.update();
+
+                        // تحديث الرسم البياني لتوزيع المبيعات ليعرض توزيع المخزون
+                        window.salesDistributionChart.data.labels = ['متوفر', 'مخزون منخفض', 'نفذ من المخزون'];
+                        window.salesDistributionChart.data.datasets[0].data = [70, 20, 10];
+                        window.salesDistributionChart.data.datasets[0].backgroundColor = ['#1cc88a', '#f6c23e', '#e74a3b'];
+                        window.salesDistributionChart.data.datasets[0].hoverBackgroundColor = ['#17a673', '#dda20a', '#be2617'];
+                        window.salesDistributionChart.update();
+
+                        // تحديث المفتاح
+                        var legendHtml = `
+                            <span class="me-2">
+                                <i class="fas fa-circle text-success"></i> متوفر
+                            </span>
+                            <span class="me-2">
+                                <i class="fas fa-circle text-warning"></i> مخزون منخفض
+                            </span>
+                            <span class="me-2">
+                                <i class="fas fa-circle text-danger"></i> نفذ من المخزون
+                            </span>
+                        `;
+                        $('.small').html(legendHtml);
+                        break;
+                }
+            }
+
+            // تهيئة جدول البيانات
+            function initDataTable() {
+                $('#dataTable').DataTable({
+                    "language": {
+                        "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/Arabic.json"
+                    },
+                    "order": [[2, "desc"]],
+                    "pageLength": 10
+                });
+            }
+
+            // تحديث البيانات الأولية
+            updateTableHeaders('sales');
+            updateTableData('sales');
+        });
+    </script>
+}

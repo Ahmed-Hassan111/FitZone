@@ -1,0 +1,123 @@
+@model IEnumerable<Product>
+@{
+    ViewData["Title"] = "إدارة المنتجات";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">إدارة المنتجات</h1>
+        <a asp-action="CreateProduct" class="btn btn-primary">
+            <i class="fas fa-plus"></i> إضافة منتج جديد
+        </a>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">قائمة المنتجات</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="productsTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>الصورة</th>
+                            <th>الاسم</th>
+                            <th>النوع</th>
+                            <th>السعر</th>
+                            <th>المخزون</th>
+                            <th>الأكثر مبيعاً</th>
+                            <th>تاريخ الإضافة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var product in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <img src="@product.ImageUrl" alt="@product.Name" class="img-thumbnail" style="max-width: 50px;" />
+                                </td>
+                                <td>@product.Name</td>
+                                <td>@product.Type</td>
+                                <td>@product.Price.ToString("C")</td>
+                                <td>
+                                    @if (product.StockQuantity <= 5)
+                                    {
+                                        <span class="text-danger">@product.StockQuantity</span>
+                                    }
+                                    else
+                                    {
+                                        @product.StockQuantity
+                                    }
+                                </td>
+                                <td>
+                                    @if (product.IsBestSeller)
+                                    {
+                                        <span class="badge bg-success">نعم</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">لا</span>
+                                    }
+                                </td>
+                                <td>@product.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a asp-action="EditProduct" asp-route-id="@product.Id" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-action="ProductDetails" asp-route-id="@product.Id" class="btn btn-info btn-sm">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal@(product.Id)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+
+                                    <!-- Delete Modal -->
+                                    <div class="modal fade" id="deleteModal@(product.Id)" tabindex="-1" aria-labelledby="deleteModalLabel@(product.Id)" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="deleteModalLabel@(product.Id)">تأكيد الحذف</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    هل أنت متأكد من رغبتك في حذف المنتج <strong>@product.Name</strong>؟
+                                                    <p class="text-danger mt-2">هذا الإجراء لا يمكن التراجع عنه.</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                                                    <form asp-action="DeleteProduct" asp-route-id="@product.Id" method="post">
+                                                        <button type="submit" class="btn btn-danger">حذف</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#productsTable').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/Arabic.json"
+                },
+                "order": [[6, "desc"]], // ترتيب حسب تاريخ الإضافة (تنازلي)
+                "columnDefs": [
+                    { "orderable": false, "targets": [0, 7] } // إلغاء إمكانية الترتيب للصورة والإجراءات
+                ]
+            });
+        });
+    </script>
+}

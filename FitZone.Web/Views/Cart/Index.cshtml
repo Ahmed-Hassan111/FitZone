@@ -1,0 +1,173 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "سلة التسوق";
+}
+
+<div class="container">
+    <h1 class="mb-4">سلة التسوق</h1>
+
+    @if (Model.Items.Any())
+    {
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">المنتجات (@Model.Items.Count)</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>المنتج</th>
+                                        <th>السعر</th>
+                                        <th>الكمية</th>
+                                        <th>الإجمالي</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Items)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/no-image.png" : item.ImageUrl)" alt="@item.ProductName" class="cart-item-img me-3">
+                                                    <div>
+                                                        <h6 class="mb-0"><a asp-controller="Product" asp-action="Details" asp-route-id="@item.ProductId">@item.ProductName</a></h6>
+                                                        @if (item.StockQuantity < item.Quantity)
+                                                        {
+                                                            <small class="text-danger">متوفر فقط @item.StockQuantity قطعة</small>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>@item.UnitPrice.ToString("N2") ج.م</td>
+                                            <td>
+                                                <div class="input-group input-group-sm quantity-control">
+                                                    <button class="btn btn-outline-secondary" type="button" onclick="updateCartItemQuantity(@item.ProductId, @(item.Quantity - 1))" @(item.Quantity <= 1 ? "disabled" : "")>
+                                                        <i class="fas fa-minus"></i>
+                                                    </button>
+                                                    <input type="text" class="form-control text-center" value="@item.Quantity" readonly>
+                                                    <button class="btn btn-outline-secondary" type="button" onclick="updateCartItemQuantity(@item.ProductId, @(item.Quantity + 1))" @(item.Quantity >= item.StockQuantity ? "disabled" : "")>
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                            <td>@((item.UnitPrice * item.Quantity).ToString("N2")) ج.م</td>
+                                            <td>
+                                                <a asp-controller="Cart" asp-action="RemoveFromCart" asp-route-id="@item.ProductId" class="btn btn-sm btn-outline-danger">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between">
+                            <a asp-controller="Product" asp-action="Index" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left me-2"></i>متابعة التسوق
+                            </a>
+                            <a asp-controller="Cart" asp-action="Clear" class="btn btn-outline-danger">
+                                <i class="fas fa-trash me-2"></i>إفراغ السلة
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">ملخص الطلب</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>إجمالي المنتجات:</span>
+                            <span>@Model.SubTotal.ToString("N2") ج.م</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>الشحن:</span>
+                            <span>@Model.ShippingCost.ToString("N2") ج.م</span>
+                        </div>
+                        @if (Model.Discount > 0)
+                        {
+                            <div class="d-flex justify-content-between mb-2 text-success">
+                                <span>الخصم:</span>
+                                <span>-@Model.Discount.ToString("N2") ج.م</span>
+                            </div>
+                        }
+                        <hr>
+                        <div class="d-flex justify-content-between mb-3 fw-bold">
+                            <span>الإجمالي:</span>
+                            <span>@Model.Total.ToString("N2") ج.م</span>
+                        </div>
+
+                        @if (Model.Items.Any(i => i.StockQuantity < i.Quantity))
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>بعض المنتجات غير متوفرة بالكمية المطلوبة
+                            </div>
+                        }
+                        else
+                        {
+                            <a asp-controller="Order" asp-action="Checkout" class="btn btn-primary w-100">
+                                <i class="fas fa-credit-card me-2"></i>إتمام الطلب
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                <!-- Coupon Code -->
+                <div class="card mt-3">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">كود الخصم</h5>
+                    </div>
+                    <div class="card-body">
+                        <form asp-controller="Cart" asp-action="ApplyCoupon" method="post">
+                            <div class="input-group">
+                                <input type="text" class="form-control" name="couponCode" placeholder="أدخل كود الخصم">
+                                <button class="btn btn-outline-secondary" type="submit">تطبيق</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-4x mb-3 text-muted"></i>
+            <h3>سلة التسوق فارغة</h3>
+            <p class="text-muted">لم تقم بإضافة أي منتجات إلى سلة التسوق بعد.</p>
+            <a asp-controller="Product" asp-action="Index" class="btn btn-primary mt-3">
+                <i class="fas fa-shopping-bag me-2"></i>تصفح المنتجات
+            </a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function updateCartItemQuantity(productId, quantity) {
+            if (quantity <= 0) return;
+            
+            $.ajax({
+                url: '@Url.Action("UpdateQuantity", "Cart")',
+                type: 'POST',
+                data: { id: productId, quantity: quantity },
+                success: function (result) {
+                    location.reload();
+                },
+                error: function (error) {
+                    console.error('Error updating quantity:', error);
+                    alert('حدث خطأ أثناء تحديث الكمية');
+                }
+            });
+        }
+    </script>
+}

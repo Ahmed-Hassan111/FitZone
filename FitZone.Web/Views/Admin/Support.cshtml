@@ -1,0 +1,1397 @@
+@{
+    ViewData["Title"] = "الدعم الفني والمساعدة";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">الدعم الفني والمساعدة</h1>
+    </div>
+
+<!-- Modal: إضافة سؤال شائع جديد -->
+<div class="modal fade" id="newFaqModal" tabindex="-1" aria-labelledby="newFaqModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="newFaqModalLabel">إضافة سؤال شائع جديد</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label for="faqQuestion" class="form-label">السؤال</label>
+                        <input type="text" class="form-control" id="faqQuestion" placeholder="أدخل السؤال" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="faqAnswer" class="form-label">الإجابة</label>
+                        <textarea class="form-control" id="faqAnswer" rows="5" placeholder="أدخل الإجابة" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="faqCategory" class="form-label">الفئة</label>
+                        <select class="form-select" id="faqCategory">
+                            <option value="general" selected>عام</option>
+                            <option value="orders">الطلبات</option>
+                            <option value="shipping">الشحن</option>
+                            <option value="payment">الدفع</option>
+                            <option value="returns">المرتجعات</option>
+                            <option value="account">الحساب</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="faqOrder" class="form-label">الترتيب</label>
+                        <input type="number" class="form-control" id="faqOrder" min="1" value="1">
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="faqPublished" checked>
+                        <label class="form-check-label" for="faqPublished">نشر</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary">
+                    <i class="fas fa-save me-1"></i> حفظ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: تعديل سؤال شائع -->
+<div class="modal fade" id="editFaqModal" tabindex="-1" aria-labelledby="editFaqModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editFaqModalLabel">تعديل سؤال شائع</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label for="editFaqQuestion" class="form-label">السؤال</label>
+                        <input type="text" class="form-control" id="editFaqQuestion" value="كيف يمكنني تتبع طلبي؟" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editFaqAnswer" class="form-label">الإجابة</label>
+                        <textarea class="form-control" id="editFaqAnswer" rows="5" required>يمكنك تتبع طلبك من خلال الخطوات التالية:
+1. تسجيل الدخول إلى حسابك
+2. الانتقال إلى صفحة "طلباتي"
+3. اختيار الطلب الذي ترغب في تتبعه
+4. النقر على زر "تتبع الشحنة"
+
+سيتم عرض حالة الطلب الحالية وموقع الشحنة إذا كانت قيد الشحن.</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editFaqCategory" class="form-label">الفئة</label>
+                        <select class="form-select" id="editFaqCategory">
+                            <option value="general">عام</option>
+                            <option value="orders" selected>الطلبات</option>
+                            <option value="shipping">الشحن</option>
+                            <option value="payment">الدفع</option>
+                            <option value="returns">المرتجعات</option>
+                            <option value="account">الحساب</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editFaqOrder" class="form-label">الترتيب</label>
+                        <input type="number" class="form-control" id="editFaqOrder" min="1" value="1">
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="editFaqPublished" checked>
+                        <label class="form-check-label" for="editFaqPublished">نشر</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary">
+                    <i class="fas fa-save me-1"></i> حفظ التغييرات
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: حذف سؤال شائع -->
+<div class="modal fade" id="deleteFaqModal" tabindex="-1" aria-labelledby="deleteFaqModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteFaqModalLabel">حذف سؤال شائع</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>هل أنت متأكد من رغبتك في حذف هذا السؤال الشائع؟</p>
+                <p><strong>السؤال:</strong> كيف يمكنني تتبع طلبي؟</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i> هذا الإجراء لا يمكن التراجع عنه.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-danger">
+                    <i class="fas fa-trash me-1"></i> حذف
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: إضافة مستند جديد -->
+<div class="modal fade" id="newDocumentModal" tabindex="-1" aria-labelledby="newDocumentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="newDocumentModalLabel">إضافة مستند جديد</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label for="documentTitle" class="form-label">عنوان المستند</label>
+                        <input type="text" class="form-control" id="documentTitle" placeholder="أدخل عنوان المستند" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="documentDescription" class="form-label">وصف المستند</label>
+                        <textarea class="form-control" id="documentDescription" rows="3" placeholder="أدخل وصف المستند"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="documentType" class="form-label">نوع المستند</label>
+                        <select class="form-select" id="documentType">
+                            <option value="pdf" selected>PDF</option>
+                            <option value="video">فيديو</option>
+                            <option value="excel">Excel</option>
+                            <option value="word">Word</option>
+                            <option value="other">أخرى</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="documentCategory" class="form-label">الفئة</label>
+                        <select class="form-select" id="documentCategory">
+                            <option value="general" selected>عام</option>
+                            <option value="products">المنتجات</option>
+                            <option value="orders">الطلبات</option>
+                            <option value="reports">التقارير</option>
+                            <option value="settings">الإعدادات</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="documentFile" class="form-label">الملف</label>
+                        <input class="form-control" type="file" id="documentFile" required>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="documentPublished" checked>
+                        <label class="form-check-label" for="documentPublished">نشر</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary">
+                    <i class="fas fa-save me-1"></i> حفظ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: حذف مستند -->
+<div class="modal fade" id="deleteDocumentModal" tabindex="-1" aria-labelledby="deleteDocumentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteDocumentModalLabel">حذف مستند</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>هل أنت متأكد من رغبتك في حذف هذا المستند؟</p>
+                <p><strong>المستند:</strong> دليل المستخدم الأساسي</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i> هذا الإجراء لا يمكن التراجع عنه.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-danger">
+                    <i class="fas fa-trash me-1"></i> حذف
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // تهيئة DataTables
+            $('#ticketsTable').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/ar.json'
+                },
+                responsive: true
+            });
+
+            // فلتر التذاكر
+            $('[data-filter]').on('click', function() {
+                $(this).addClass('active').siblings().removeClass('active');
+                var filter = $(this).data('filter');
+                
+                if (filter === 'all') {
+                    $('#ticketsTable tbody tr').show();
+                } else {
+                    $('#ticketsTable tbody tr').hide();
+                    $('#ticketsTable tbody tr').each(function() {
+                        var status = $(this).find('td:nth-child(6) .badge').text();
+                        if (status.includes(filter === 'open' ? 'مفتوحة' : (filter === 'pending' ? 'قيد الانتظار' : 'مغلقة'))) {
+                            $(this).show();
+                        }
+                    });
+                }
+            });
+
+            // البحث في الأسئلة الشائعة
+            $('#faqSearch').on('keyup', function() {
+                var value = $(this).val().toLowerCase();
+                $('#faqAccordion .accordion-item').filter(function() {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                });
+            });
+        });
+    </script>
+}
+
+<!-- نموذج الاتصال بالدعم الفني -->
+<div class="tab-pane fade" id="contact-support" role="tabpanel" aria-labelledby="contact-support-tab">
+    <div class="card">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">اتصل بفريق الدعم الفني</h5>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <p>يمكنك التواصل مع فريق الدعم الفني لدينا للحصول على المساعدة في أي مشكلة تقنية أو استفسار.</p>
+                    <p>سيتم الرد على استفسارك في أقرب وقت ممكن، عادة خلال 24 ساعة عمل.</p>
+                </div>
+                <div class="col-md-4 text-center">
+                    <img src="/images/support-team.svg" alt="فريق الدعم" class="img-fluid" style="max-height: 150px;">
+                </div>
+            </div>
+
+            <form>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="supportSubject" class="form-label">الموضوع</label>
+                        <input type="text" class="form-control" id="supportSubject" placeholder="أدخل موضوع الرسالة" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="supportDepartment" class="form-label">القسم</label>
+                        <select class="form-select" id="supportDepartment" required>
+                            <option value="" selected disabled>اختر القسم</option>
+                            <option value="technical">الدعم الفني</option>
+                            <option value="billing">الفواتير والمدفوعات</option>
+                            <option value="feature">طلب ميزة جديدة</option>
+                            <option value="bug">الإبلاغ عن خطأ</option>
+                            <option value="other">أخرى</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="supportPriority" class="form-label">الأولوية</label>
+                        <select class="form-select" id="supportPriority" required>
+                            <option value="low">منخفضة</option>
+                            <option value="medium" selected>متوسطة</option>
+                            <option value="high">عالية</option>
+                            <option value="urgent">عاجلة</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="supportEmail" class="form-label">البريد الإلكتروني للرد</label>
+                        <input type="email" class="form-control" id="supportEmail" placeholder="أدخل بريدك الإلكتروني" value="admin@fitzone.com" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="supportMessage" class="form-label">الرسالة</label>
+                    <textarea class="form-control" id="supportMessage" rows="5" placeholder="اكتب رسالتك هنا..." required></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="supportAttachments" class="form-label">المرفقات (اختياري)</label>
+                    <input class="form-control" type="file" id="supportAttachments" multiple>
+                    <div class="form-text">يمكنك إرفاق ملفات متعددة (الحد الأقصى: 5 ملفات، 10 ميجابايت لكل ملف)</div>
+                </div>
+
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="supportCopy" checked>
+                    <label class="form-check-label" for="supportCopy">إرسال نسخة من الرسالة إلى بريدي الإلكتروني</label>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <button type="reset" class="btn btn-outline-secondary me-md-2">
+                        <i class="fas fa-redo me-1"></i> إعادة تعيين
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane me-1"></i> إرسال
+                    </button>
+                </div>
+            </form>
+        </div>
+        <div class="card-footer bg-white">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-info-circle text-primary me-2"></i>
+                <small>للحالات العاجلة، يمكنك الاتصال بنا مباشرة على الرقم: <strong>+20 123 456 7890</strong></small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: الرد على تذكرة -->
+<div class="modal fade" id="replyTicketModal" tabindex="-1" aria-labelledby="replyTicketModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="replyTicketModalLabel">الرد على التذكرة #TK-1001</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label for="replyMessage" class="form-label">الرد</label>
+                        <textarea class="form-control" id="replyMessage" rows="5" placeholder="اكتب ردك هنا..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="replyAttachments" class="form-label">إرفاق ملفات (اختياري)</label>
+                        <input class="form-control" type="file" id="replyAttachments" multiple>
+                    </div>
+                    <div class="mb-3">
+                        <label for="replyStatus" class="form-label">تحديث حالة التذكرة</label>
+                        <select class="form-select" id="replyStatus">
+                            <option value="open" selected>مفتوحة</option>
+                            <option value="pending">قيد الانتظار</option>
+                            <option value="closed">مغلقة</option>
+                        </select>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="replyNotifyCustomer" checked>
+                        <label class="form-check-label" for="replyNotifyCustomer">إرسال إشعار للعميل</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-success">
+                    <i class="fas fa-reply me-1"></i> إرسال الرد
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: تعيين تذكرة -->
+<div class="modal fade" id="assignTicketModal" tabindex="-1" aria-labelledby="assignTicketModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="assignTicketModalLabel">تعيين التذكرة #TK-1001</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label for="assignTo" class="form-label">تعيين إلى</label>
+                        <select class="form-select" id="assignTo" required>
+                            <option value="" selected disabled>اختر موظف</option>
+                            <option value="1">محمد خالد</option>
+                            <option value="2">سارة أحمد</option>
+                            <option value="3">خالد محمود</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="assignPriority" class="form-label">الأولوية</label>
+                        <select class="form-select" id="assignPriority">
+                            <option value="low">منخفضة</option>
+                            <option value="medium">متوسطة</option>
+                            <option value="high" selected>عالية</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="assignNote" class="form-label">ملاحظات (اختياري)</label>
+                        <textarea class="form-control" id="assignNote" rows="3" placeholder="أضف ملاحظات للموظف المعين..."></textarea>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="assignNotifyAgent" checked>
+                        <label class="form-check-label" for="assignNotifyAgent">إرسال إشعار للموظف</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary">
+                    <i class="fas fa-user-plus me-1"></i> تعيين
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: إعادة فتح تذكرة -->
+<div class="modal fade" id="reopenTicketModal" tabindex="-1" aria-labelledby="reopenTicketModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="reopenTicketModalLabel">إعادة فتح التذكرة #TK-1004</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>هل أنت متأكد من رغبتك في إعادة فتح هذه التذكرة؟</p>
+                <form>
+                    <div class="mb-3">
+                        <label for="reopenReason" class="form-label">سبب إعادة الفتح</label>
+                        <textarea class="form-control" id="reopenReason" rows="3" placeholder="اذكر سبب إعادة فتح التذكرة..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="reopenPriority" class="form-label">الأولوية</label>
+                        <select class="form-select" id="reopenPriority">
+                            <option value="low">منخفضة</option>
+                            <option value="medium" selected>متوسطة</option>
+                            <option value="high">عالية</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="reopenAssignTo" class="form-label">تعيين إلى</label>
+                        <select class="form-select" id="reopenAssignTo">
+                            <option value="" selected>اختر موظف</option>
+                            <option value="1">محمد خالد</option>
+                            <option value="2">سارة أحمد</option>
+                            <option value="3">خالد محمود</option>
+                        </select>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="reopenNotifyCustomer" checked>
+                        <label class="form-check-label" for="reopenNotifyCustomer">إرسال إشعار للعميل</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-info">
+                    <i class="fas fa-redo me-1"></i> إعادة فتح
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- بطاقات ملخص الدعم الفني -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">تذاكر الدعم الفني</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">24</div>
+                            <div class="text-xs text-muted mt-2">إجمالي التذاكر النشطة</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-ticket-alt fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">تذاكر عاجلة</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">5</div>
+                            <div class="text-xs text-muted mt-2">تحتاج إلى اهتمام فوري</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">تذاكر مغلقة</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">128</div>
+                            <div class="text-xs text-muted mt-2">في آخر 30 يوم</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">متوسط وقت الاستجابة</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">4.2 ساعة</div>
+                            <div class="text-xs text-muted mt-2">في آخر 7 أيام</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- تبويبات الدعم الفني -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <ul class="nav nav-tabs card-header-tabs" id="supportTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="tickets-tab" data-bs-toggle="tab" data-bs-target="#tickets" type="button" role="tab" aria-controls="tickets" aria-selected="true">
+                        <i class="fas fa-ticket-alt me-1"></i> تذاكر الدعم الفني
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="faq-tab" data-bs-toggle="tab" data-bs-target="#faq" type="button" role="tab" aria-controls="faq" aria-selected="false">
+                        <i class="fas fa-question-circle me-1"></i> الأسئلة الشائعة
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="documentation-tab" data-bs-toggle="tab" data-bs-target="#documentation" type="button" role="tab" aria-controls="documentation" aria-selected="false">
+                        <i class="fas fa-book me-1"></i> دليل الاستخدام
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact" type="button" role="tab" aria-controls="contact" aria-selected="false">
+                        <i class="fas fa-headset me-1"></i> اتصل بالدعم
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body">
+            <div class="tab-content" id="supportTabsContent">
+                <!-- تذاكر الدعم الفني -->
+                <div class="tab-pane fade show active" id="tickets" role="tabpanel" aria-labelledby="tickets-tab">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title">تذاكر الدعم الفني</h5>
+                        <div>
+                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newTicketModal">
+                                <i class="fas fa-plus me-1"></i> تذكرة جديدة
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="btn-group" role="group" aria-label="فلتر التذاكر">
+                            <button type="button" class="btn btn-outline-primary active" data-filter="all">الكل</button>
+                            <button type="button" class="btn btn-outline-primary" data-filter="open">مفتوحة</button>
+                            <button type="button" class="btn btn-outline-primary" data-filter="pending">قيد الانتظار</button>
+                            <button type="button" class="btn btn-outline-primary" data-filter="closed">مغلقة</button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="ticketsTable" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>رقم التذكرة</th>
+                                    <th>العنوان</th>
+                                    <th>العميل</th>
+                                    <th>القسم</th>
+                                    <th>الأولوية</th>
+                                    <th>الحالة</th>
+                                    <th>تاريخ الإنشاء</th>
+                                    <th>آخر تحديث</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>#TK-1001</td>
+                                    <td>مشكلة في الدفع الإلكتروني</td>
+                                    <td>أحمد محمد</td>
+                                    <td>المدفوعات</td>
+                                    <td><span class="badge bg-danger">عالية</span></td>
+                                    <td><span class="badge bg-primary">مفتوحة</span></td>
+                                    <td>2023/06/15</td>
+                                    <td>2023/06/15</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#viewTicketModal">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#replyTicketModal">
+                                            <i class="fas fa-reply"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#assignTicketModal">
+                                            <i class="fas fa-user-plus"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>#TK-1002</td>
+                                    <td>استفسار عن منتج غير متوفر</td>
+                                    <td>سارة أحمد</td>
+                                    <td>المنتجات</td>
+                                    <td><span class="badge bg-warning">متوسطة</span></td>
+                                    <td><span class="badge bg-info">قيد الانتظار</span></td>
+                                    <td>2023/06/14</td>
+                                    <td>2023/06/14</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#viewTicketModal">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#replyTicketModal">
+                                            <i class="fas fa-reply"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#assignTicketModal">
+                                            <i class="fas fa-user-plus"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>#TK-1003</td>
+                                    <td>طلب استرجاع منتج</td>
+                                    <td>محمد علي</td>
+                                    <td>المرتجعات</td>
+                                    <td><span class="badge bg-danger">عالية</span></td>
+                                    <td><span class="badge bg-primary">مفتوحة</span></td>
+                                    <td>2023/06/13</td>
+                                    <td>2023/06/14</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#viewTicketModal">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#replyTicketModal">
+                                            <i class="fas fa-reply"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#assignTicketModal">
+                                            <i class="fas fa-user-plus"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>#TK-1004</td>
+                                    <td>مشكلة في تسجيل الدخول</td>
+                                    <td>فاطمة محمود</td>
+                                    <td>الحسابات</td>
+                                    <td><span class="badge bg-warning">متوسطة</span></td>
+                                    <td><span class="badge bg-success">مغلقة</span></td>
+                                    <td>2023/06/12</td>
+                                    <td>2023/06/13</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#viewTicketModal">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#reopenTicketModal">
+                                            <i class="fas fa-redo"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>#TK-1005</td>
+                                    <td>استفسار عن خيارات الشحن</td>
+                                    <td>خالد عبدالله</td>
+                                    <td>الشحن</td>
+                                    <td><span class="badge bg-success">منخفضة</span></td>
+                                    <td><span class="badge bg-success">مغلقة</span></td>
+                                    <td>2023/06/11</td>
+                                    <td>2023/06/12</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#viewTicketModal">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#reopenTicketModal">
+                                            <i class="fas fa-redo"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- الأسئلة الشائعة -->
+                <div class="tab-pane fade" id="faq" role="tabpanel" aria-labelledby="faq-tab">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title">الأسئلة الشائعة</h5>
+                        <div>
+                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newFaqModal">
+                                <i class="fas fa-plus me-1"></i> إضافة سؤال
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="ابحث في الأسئلة الشائعة..." id="faqSearch">
+                            <button class="btn btn-primary" type="button">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="accordion" id="faqAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="faqHeading1">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse1" aria-expanded="true" aria-controls="faqCollapse1">
+                                    كيف يمكنني تتبع طلبي؟
+                                </button>
+                            </h2>
+                            <div id="faqCollapse1" class="accordion-collapse collapse show" aria-labelledby="faqHeading1" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    <p>يمكنك تتبع طلبك من خلال الخطوات التالية:</p>
+                                    <ol>
+                                        <li>تسجيل الدخول إلى حسابك</li>
+                                        <li>الانتقال إلى صفحة "طلباتي"</li>
+                                        <li>اختيار الطلب الذي ترغب في تتبعه</li>
+                                        <li>النقر على زر "تتبع الشحنة"</li>
+                                    </ol>
+                                    <p>سيتم عرض حالة الطلب الحالية وموقع الشحنة إذا كانت قيد الشحن.</p>
+                                    <div class="d-flex justify-content-end mt-2">
+                                        <button class="btn btn-sm btn-primary me-2" data-bs-toggle="modal" data-bs-target="#editFaqModal">
+                                            <i class="fas fa-edit"></i> تعديل
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteFaqModal">
+                                            <i class="fas fa-trash"></i> حذف
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="faqHeading2">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse2" aria-expanded="false" aria-controls="faqCollapse2">
+                                    ما هي سياسة الإرجاع والاستبدال؟
+                                </button>
+                            </h2>
+                            <div id="faqCollapse2" class="accordion-collapse collapse" aria-labelledby="faqHeading2" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    <p>تتيح سياسة الإرجاع والاستبدال لدينا إمكانية إرجاع المنتجات خلال 14 يومًا من تاريخ الاستلام في الحالات التالية:</p>
+                                    <ul>
+                                        <li>وجود عيب مصنعي في المنتج</li>
+                                        <li>استلام منتج مختلف عما تم طلبه</li>
+                                        <li>تلف المنتج أثناء الشحن</li>
+                                    </ul>
+                                    <p>لا يمكن إرجاع المنتجات في الحالات التالية:</p>
+                                    <ul>
+                                        <li>المنتجات التي تم فتحها أو استخدامها (باستثناء وجود عيب مصنعي)</li>
+                                        <li>المنتجات المخفضة أو التي تم شراؤها ضمن عروض خاصة</li>
+                                    </ul>
+                                    <div class="d-flex justify-content-end mt-2">
+                                        <button class="btn btn-sm btn-primary me-2" data-bs-toggle="modal" data-bs-target="#editFaqModal">
+                                            <i class="fas fa-edit"></i> تعديل
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteFaqModal">
+                                            <i class="fas fa-trash"></i> حذف
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="faqHeading3">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse3" aria-expanded="false" aria-controls="faqCollapse3">
+                                    ما هي طرق الدفع المتاحة؟
+                                </button>
+                            </h2>
+                            <div id="faqCollapse3" class="accordion-collapse collapse" aria-labelledby="faqHeading3" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    <p>نوفر العديد من طرق الدفع لتناسب احتياجاتك:</p>
+                                    <ul>
+                                        <li>الدفع عند الاستلام (COD)</li>
+                                        <li>بطاقات الائتمان (فيزا، ماستركارد)</li>
+                                        <li>محافظ إلكترونية (فودافون كاش، أورانج كاش)</li>
+                                        <li>التحويل البنكي</li>
+                                    </ul>
+                                    <p>يمكنك اختيار طريقة الدفع المناسبة لك أثناء إتمام عملية الشراء.</p>
+                                    <div class="d-flex justify-content-end mt-2">
+                                        <button class="btn btn-sm btn-primary me-2" data-bs-toggle="modal" data-bs-target="#editFaqModal">
+                                            <i class="fas fa-edit"></i> تعديل
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteFaqModal">
+                                            <i class="fas fa-trash"></i> حذف
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="faqHeading4">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse4" aria-expanded="false" aria-controls="faqCollapse4">
+                                    كم تستغرق عملية الشحن؟
+                                </button>
+                            </h2>
+                            <div id="faqCollapse4" class="accordion-collapse collapse" aria-labelledby="faqHeading4" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    <p>تختلف مدة الشحن حسب المنطقة:</p>
+                                    <ul>
+                                        <li>القاهرة والجيزة: 1-2 يوم عمل</li>
+                                        <li>الإسكندرية والمدن الرئيسية: 2-3 أيام عمل</li>
+                                        <li>باقي المحافظات: 3-5 أيام عمل</li>
+                                    </ul>
+                                    <p>يتم احتساب أيام العمل من الأحد إلى الخميس، ولا تشمل أيام الجمعة والسبت والعطلات الرسمية.</p>
+                                    <div class="d-flex justify-content-end mt-2">
+                                        <button class="btn btn-sm btn-primary me-2" data-bs-toggle="modal" data-bs-target="#editFaqModal">
+                                            <i class="fas fa-edit"></i> تعديل
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteFaqModal">
+                                            <i class="fas fa-trash"></i> حذف
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="faqHeading5">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse5" aria-expanded="false" aria-controls="faqCollapse5">
+                                    هل المنتجات أصلية ومضمونة؟
+                                </button>
+                            </h2>
+                            <div id="faqCollapse5" class="accordion-collapse collapse" aria-labelledby="faqHeading5" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    <p>نعم، جميع المنتجات المعروضة في متجرنا أصلية 100% ومستوردة من الوكلاء المعتمدين. نحن نقدم ضمان على جميع منتجاتنا ضد عيوب التصنيع.</p>
+                                    <p>في حالة وجود أي شك في أصالة المنتج، يمكنك التواصل معنا وسنقوم بتقديم شهادة الأصالة والضمان الخاصة بالمنتج.</p>
+                                    <div class="d-flex justify-content-end mt-2">
+                                        <button class="btn btn-sm btn-primary me-2" data-bs-toggle="modal" data-bs-target="#editFaqModal">
+                                            <i class="fas fa-edit"></i> تعديل
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteFaqModal">
+                                            <i class="fas fa-trash"></i> حذف
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- دليل الاستخدام -->
+                <div class="tab-pane fade" id="documentation" role="tabpanel" aria-labelledby="documentation-tab">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title">دليل الاستخدام</h5>
+                        <div>
+                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newDocumentModal">
+                                <i class="fas fa-plus me-1"></i> إضافة مستند
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                                    <h5 class="card-title">دليل المستخدم الأساسي</h5>
+                                    <p class="card-text">دليل شامل لاستخدام لوحة التحكم وإدارة المتجر</p>
+                                </div>
+                                <div class="card-footer bg-transparent border-top-0 text-center">
+                                    <a href="#" class="btn btn-sm btn-primary me-2">
+                                        <i class="fas fa-download me-1"></i> تحميل
+                                    </a>
+                                    <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteDocumentModal">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                                    <h5 class="card-title">دليل إدارة المنتجات</h5>
+                                    <p class="card-text">شرح تفصيلي لإضافة وتعديل وإدارة المنتجات</p>
+                                </div>
+                                <div class="card-footer bg-transparent border-top-0 text-center">
+                                    <a href="#" class="btn btn-sm btn-primary me-2">
+                                        <i class="fas fa-download me-1"></i> تحميل
+                                    </a>
+                                    <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteDocumentModal">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                                    <h5 class="card-title">دليل إدارة الطلبات</h5>
+                                    <p class="card-text">شرح كيفية إدارة الطلبات وتتبع الشحنات</p>
+                                </div>
+                                <div class="card-footer bg-transparent border-top-0 text-center">
+                                    <a href="#" class="btn btn-sm btn-primary me-2">
+                                        <i class="fas fa-download me-1"></i> تحميل
+                                    </a>
+                                    <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteDocumentModal">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-file-video fa-3x text-primary mb-3"></i>
+                                    <h5 class="card-title">فيديوهات تعليمية</h5>
+                                    <p class="card-text">مجموعة من الفيديوهات التعليمية لاستخدام النظام</p>
+                                </div>
+                                <div class="card-footer bg-transparent border-top-0 text-center">
+                                    <a href="#" class="btn btn-sm btn-primary me-2">
+                                        <i class="fas fa-play me-1"></i> مشاهدة
+                                    </a>
+                                    <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteDocumentModal">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                                    <h5 class="card-title">دليل التقارير والإحصائيات</h5>
+                                    <p class="card-text">شرح كيفية استخدام وتحليل التقارير والإحصائيات</p>
+                                </div>
+                                <div class="card-footer bg-transparent border-top-0 text-center">
+                                    <a href="#" class="btn btn-sm btn-primary me-2">
+                                        <i class="fas fa-download me-1"></i> تحميل
+                                    </a>
+                                    <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteDocumentModal">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                                    <h5 class="card-title">دليل إعدادات النظام</h5>
+                                    <p class="card-text">شرح كيفية ضبط إعدادات النظام والموقع</p>
+                                </div>
+                                <div class="card-footer bg-transparent border-top-0 text-center">
+                                    <a href="#" class="btn btn-sm btn-primary me-2">
+                                        <i class="fas fa-download me-1"></i> تحميل
+                                    </a>
+                                    <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteDocumentModal">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-file-excel fa-3x text-success mb-3"></i>
+                                    <h5 class="card-title">نماذج الاستيراد والتصدير</h5>
+                                    <p class="card-text">ملفات Excel لاستيراد وتصدير البيانات</p>
+                                </div>
+                                <div class="card-footer bg-transparent border-top-0 text-center">
+                                    <a href="#" class="btn btn-sm btn-primary me-2">
+                                        <i class="fas fa-download me-1"></i> تحميل
+                                    </a>
+                                    <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteDocumentModal">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-file-alt fa-3x text-info mb-3"></i>
+                                    <h5 class="card-title">الأسئلة الشائعة</h5>
+                                    <p class="card-text">قائمة بالأسئلة الشائعة وإجاباتها</p>
+                                </div>
+                                <div class="card-footer bg-transparent border-top-0 text-center">
+                                    <a href="#" class="btn btn-sm btn-primary me-2">
+                                        <i class="fas fa-download me-1"></i> تحميل
+                                    </a>
+                                    <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteDocumentModal">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- اتصل بالدعم -->
+                <div class="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <h5 class="card-title mb-4">اتصل بفريق الدعم الفني</h5>
+                            <form>
+                                <div class="mb-3">
+                                    <label for="contactSubject" class="form-label">الموضوع</label>
+                                    <input type="text" class="form-control" id="contactSubject" placeholder="أدخل موضوع الرسالة">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="contactDepartment" class="form-label">القسم</label>
+                                    <select class="form-select" id="contactDepartment">
+                                        <option selected>اختر القسم المناسب</option>
+                                        <option value="technical">الدعم الفني</option>
+                                        <option value="billing">المدفوعات والفواتير</option>
+                                        <option value="products">المنتجات</option>
+                                        <option value="shipping">الشحن والتوصيل</option>
+                                        <option value="other">أخرى</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="contactPriority" class="form-label">الأولوية</label>
+                                    <select class="form-select" id="contactPriority">
+                                        <option value="low">منخفضة</option>
+                                        <option value="medium" selected>متوسطة</option>
+                                        <option value="high">عالية</option>
+                                        <option value="urgent">عاجلة</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="contactMessage" class="form-label">الرسالة</label>
+                                    <textarea class="form-control" id="contactMessage" rows="5" placeholder="اكتب رسالتك هنا..."></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="contactAttachment" class="form-label">إرفاق ملفات (اختياري)</label>
+                                    <input class="form-control" type="file" id="contactAttachment" multiple>
+                                    <div class="form-text">يمكنك إرفاق ملفات بحد أقصى 5 ميجابايت (صور، مستندات PDF، ملفات نصية)</div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane me-1"></i> إرسال
+                                </button>
+                            </form>
+                        </div>
+                        <div class="col-lg-6">
+                            <h5 class="card-title mb-4">معلومات الاتصال</h5>
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <h6 class="card-subtitle mb-3 text-muted">ساعات العمل</h6>
+                                    <p>من الأحد إلى الخميس: 9:00 صباحًا - 5:00 مساءً</p>
+                                    <p>الجمعة والسبت: مغلق</p>
+                                    <hr>
+                                    <h6 class="card-subtitle mb-3 text-muted">معلومات الاتصال</h6>
+                                    <p><i class="fas fa-phone-alt me-2"></i> +20 2 12345678</p>
+                                    <p><i class="fas fa-envelope me-2"></i> support@fitzone.com</p>
+                                    <p><i class="fas fa-map-marker-alt me-2"></i> القاهرة، مصر</p>
+                                    <hr>
+                                    <h6 class="card-subtitle mb-3 text-muted">وسائل التواصل الاجتماعي</h6>
+                                    <div class="d-flex">
+                                        <a href="#" class="btn btn-outline-primary me-2"><i class="fab fa-facebook-f"></i></a>
+                                        <a href="#" class="btn btn-outline-info me-2"><i class="fab fa-twitter"></i></a>
+                                        <a href="#" class="btn btn-outline-danger me-2"><i class="fab fa-instagram"></i></a>
+                                        <a href="#" class="btn btn-outline-success"><i class="fab fa-whatsapp"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-subtitle mb-3 text-muted">الأسئلة الشائعة</h6>
+                                    <p>قبل الاتصال بنا، يمكنك الاطلاع على الأسئلة الشائعة التي قد تجد فيها إجابة لاستفسارك.</p>
+                                    <a href="#" class="btn btn-outline-primary" data-bs-toggle="tab" data-bs-target="#faq">
+                                        <i class="fas fa-question-circle me-1"></i> الأسئلة الشائعة
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: عرض تذكرة -->
+<div class="modal fade" id="viewTicketModal" tabindex="-1" aria-labelledby="viewTicketModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewTicketModalLabel">تفاصيل التذكرة #TK-1001</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold">معلومات التذكرة</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <th style="width: 40%">رقم التذكرة:</th>
+                                <td>#TK-1001</td>
+                            </tr>
+                            <tr>
+                                <th>العنوان:</th>
+                                <td>مشكلة في الدفع الإلكتروني</td>
+                            </tr>
+                            <tr>
+                                <th>القسم:</th>
+                                <td>المدفوعات</td>
+                            </tr>
+                            <tr>
+                                <th>الأولوية:</th>
+                                <td><span class="badge bg-danger">عالية</span></td>
+                            </tr>
+                            <tr>
+                                <th>الحالة:</th>
+                                <td><span class="badge bg-primary">مفتوحة</span></td>
+                            </tr>
+                            <tr>
+                                <th>تاريخ الإنشاء:</th>
+                                <td>2023/06/15 10:30 ص</td>
+                            </tr>
+                            <tr>
+                                <th>آخر تحديث:</th>
+                                <td>2023/06/15 10:30 ص</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold">معلومات العميل</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <th style="width: 40%">الاسم:</th>
+                                <td>أحمد محمد</td>
+                            </tr>
+                            <tr>
+                                <th>البريد الإلكتروني:</th>
+                                <td>ahmed@example.com</td>
+                            </tr>
+                            <tr>
+                                <th>رقم الهاتف:</th>
+                                <td>+20 123 456 7890</td>
+                            </tr>
+                            <tr>
+                                <th>رقم الطلب:</th>
+                                <td><a href="#">#ORD-5001</a></td>
+                            </tr>
+                            <tr>
+                                <th>تاريخ التسجيل:</th>
+                                <td>2023/01/15</td>
+                            </tr>
+                            <tr>
+                                <th>عدد الطلبات:</th>
+                                <td>5</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-bold">أحمد محمد</span>
+                                <small class="text-muted ms-2">2023/06/15 10:30 ص</small>
+                            </div>
+                            <span class="badge bg-primary">العميل</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p>مرحباً،</p>
+                        <p>أواجه مشكلة في إتمام عملية الدفع الإلكتروني. عندما أحاول الدفع باستخدام بطاقة الائتمان الخاصة بي، تظهر رسالة خطأ تفيد بأن "العملية مرفوضة من البنك".</p>
+                        <p>لقد تأكدت من صحة جميع بيانات البطاقة وأن لديها رصيد كافٍ. كما أنني استخدمت نفس البطاقة في مواقع أخرى وتمت العملية بنجاح.</p>
+                        <p>رقم الطلب الذي أحاول إتمامه هو #ORD-5001.</p>
+                        <p>أرجو المساعدة في حل هذه المشكلة.</p>
+                        <p>شكراً،<br>أحمد</p>
+                    </div>
+                    <div class="card-footer bg-light">
+                        <div class="d-flex align-items-center">
+                            <span class="text-muted">المرفقات:</span>
+                            <a href="#" class="ms-2 btn btn-sm btn-outline-primary">
+                                <i class="fas fa-image me-1"></i> screenshot.jpg
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-bold">محمد خالد</span>
+                                <small class="text-muted ms-2">2023/06/15 11:45 ص</small>
+                            </div>
+                            <span class="badge bg-info">فريق الدعم</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p>مرحباً أحمد،</p>
+                        <p>شكراً لتواصلك معنا. أنا آسف للمشكلة التي تواجهها في عملية الدفع.</p>
+                        <p>بعد مراجعة الطلب #ORD-5001، لاحظت أن هناك مشكلة في بوابة الدفع الإلكتروني. سأقوم بإعادة تعيين جلسة الدفع الخاصة بك.</p>
+                        <p>يرجى اتباع الخطوات التالية:</p>
+                        <ol>
+                            <li>تسجيل الدخول إلى حسابك</li>
+                            <li>الانتقال إلى صفحة "طلباتي"</li>
+                            <li>اختيار الطلب #ORD-5001</li>
+                            <li>النقر على زر "إكمال الدفع"</li>
+                        </ol>
+                        <p>إذا استمرت المشكلة، يرجى إخبارنا بالضبط ما هي رسالة الخطأ التي تظهر لك.</p>
+                        <p>مع خالص التقدير،<br>محمد خالد<br>فريق الدعم الفني</p>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-bold">أحمد محمد</span>
+                                <small class="text-muted ms-2">2023/06/15 12:30 م</small>
+                            </div>
+                            <span class="badge bg-primary">العميل</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p>مرحباً محمد،</p>
+                        <p>شكراً لردك السريع. لقد اتبعت الخطوات التي ذكرتها، ولكن لا تزال المشكلة قائمة.</p>
+                        <p>رسالة الخطأ الدقيقة هي: "عذراً، تم رفض العملية من قبل البنك المصدر للبطاقة. الرجاء التواصل مع البنك أو استخدام بطاقة أخرى. رمز الخطأ: ERR-5023"</p>
+                        <p>هل يمكنني استخدام طريقة دفع بديلة مثل الدفع عند الاستلام لهذا الطلب؟</p>
+                        <p>شكراً،<br>أحمد</p>
+                    </div>
+                </div>
+
+                <form>
+                    <div class="mb-3">
+                        <label for="ticketReply" class="form-label">إضافة رد</label>
+                        <textarea class="form-control" id="ticketReply" rows="5" placeholder="اكتب ردك هنا..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ticketAttachment" class="form-label">إرفاق ملفات (اختياري)</label>
+                        <input class="form-control" type="file" id="ticketAttachment" multiple>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ticketStatus" class="form-label">تحديث حالة التذكرة</label>
+                        <select class="form-select" id="ticketStatus">
+                            <option value="open" selected>مفتوحة</option>
+                            <option value="pending">قيد الانتظار</option>
+                            <option value="closed">مغلقة</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ticketAssign" class="form-label">تعيين إلى</label>
+                        <select class="form-select" id="ticketAssign">
+                            <option value="" selected>اختر موظف</option>
+                            <option value="1">محمد خالد</option>
+                            <option value="2">سارة أحمد</option>
+                            <option value="3">خالد محمود</option>
+                        </select>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="notifyCustomer" checked>
+                        <label class="form-check-label" for="notifyCustomer">إرسال إشعار للعميل</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                <button type="button" class="btn btn-success">
+                    <i class="fas fa-reply me-1"></i> إرسال الرد
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: إنشاء تذكرة جديدة -->
+<div class="modal fade" id="newTicketModal" tabindex="-1" aria-labelledby="newTicketModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="newTicketModalLabel">إنشاء تذكرة جديدة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="mb-3">
+                        <label for="ticketCustomer" class="form-label">العميل</label>
+                        <select class="form-select" id="ticketCustomer" required>
+                            <option value="" selected disabled>اختر العميل</option>
+                            <option value="1">أحمد محمد</option>
+                            <option value="2">سارة أحمد</option>
+                            <option value="3">محمد علي</option>
+                            <option value="4">فاطمة محمود</option>
+                            <option value="5">خالد عبدالله</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ticketSubject" class="form-label">عنوان التذكرة</label>
+                        <input type="text" class="form-control" id="ticketSubject" placeholder="أدخل عنوان التذكرة" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ticketDepartment" class="form-label">القسم</label>
+                        <select class="form-select" id="ticketDepartment" required>
+                            <option value="" selected disabled>اختر القسم</option>
+                            <option value="payments">المدفوعات</option>
+                            <option value="products">المنتجات</option>
+                            <option value="returns">المرتجعات</option>
+                            <option value="accounts">الحسابات</option>
+                            <option value="shipping">الشحن</option>
+                            <option value="other">أخرى</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ticketPriority" class="form-label">الأولوية</label>
+                        <select class="form-select" id="ticketPriority" required>
+                            <option value="low">منخفضة</option>
+                            <option value="medium" selected>متوسطة</option>
+                            <option value="high">عالية</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ticketMessage" class="form-label">محتوى التذكرة</label>
+                        <textarea class="form-control" id="ticketMessage" rows="5" placeholder="اكتب محتوى التذكرة هنا..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ticketOrder" class="form-label">رقم الطلب (اختياري)</label>
+                        <select class="form-select" id="ticketOrder">
+                            <option value="" selected>اختر رقم الطلب</option>
+                            <option value="1">#ORD-5001</option>
+                            <option value="2">#ORD-5002</option>
+                            <option value="3">#ORD-5003</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ticketAttachments" class="form-label">إرفاق ملفات (اختياري)</label>
+                        <input class="form-control" type="file" id="ticketAttachments" multiple>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ticketAssignTo" class="form-label">تعيين إلى</label>
+                        <select class="form-select" id="ticketAssignTo">
+                            <option value="" selected>اختر موظف</option>
+                            <option value="1">محمد خالد</option>
+                            <option value="2">سارة أحمد</option>
+                            <option value="3">خالد محمود</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary">
+                    <i class="fas fa-save me-1"></i> إنشاء التذكرة
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,591 @@
+@model User
+@{
+    ViewData["Title"] = "تفاصيل المشرف";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">تفاصيل المشرف</h1>
+        <div>
+            <a href="@Url.Action("Administrators")" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i> العودة إلى قائمة المشرفين
+            </a>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editAdminModal">
+                <i class="fas fa-edit me-1"></i> تعديل البيانات
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- بطاقة المعلومات الأساسية -->
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">المعلومات الأساسية</h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end shadow animated--fade-in" aria-labelledby="dropdownMenuLink">
+                            <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#editAdminModal">
+                                <i class="fas fa-edit fa-sm fa-fw me-2 text-gray-400"></i>
+                                تعديل البيانات
+                            </a>
+                            @if (Model.Role != "SuperAdmin")
+                            {
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#deleteAdminModal">
+                                    <i class="fas fa-trash fa-sm fa-fw me-2 text-gray-400"></i>
+                                    حذف المشرف
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="avatar-circle mx-auto mb-3">
+                            <span class="initials">@(Model.FirstName.Substring(0, 1))@(Model.LastName.Substring(0, 1))</span>
+                        </div>
+                        <h4 class="font-weight-bold">@Model.FirstName @Model.LastName</h4>
+                        <p class="mb-0">
+                            @if (Model.Role == "SuperAdmin")
+                            {
+                                <span class="badge bg-danger">مدير عام</span>
+                            }
+                            else if (Model.Role == "Admin")
+                            {
+                                <span class="badge bg-primary">مشرف</span>
+                            }
+                            else if (Model.Role == "Moderator")
+                            {
+                                <span class="badge bg-info">مراقب</span>
+                            }
+                        </p>
+                        <p class="mt-2">
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">نشط</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">معطل</span>
+                            }
+                        </p>
+                    </div>
+
+                    <div class="mb-3">
+                        <h6 class="font-weight-bold">البريد الإلكتروني:</h6>
+                        <p><a href="mailto:@Model.Email">@Model.Email</a></p>
+                    </div>
+
+                    <div class="mb-3">
+                        <h6 class="font-weight-bold">رقم الهاتف:</h6>
+                        <p>@(string.IsNullOrEmpty(Model.PhoneNumber) ? "غير متوفر" : Model.PhoneNumber)</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <h6 class="font-weight-bold">تاريخ التسجيل:</h6>
+                        <p>@Model.RegisteredAt.ToString("dd/MM/yyyy")</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <h6 class="font-weight-bold">آخر تسجيل دخول:</h6>
+                        <p>@(Model.LastLoginAt?.ToString("dd/MM/yyyy HH:mm") ?? "لم يسجل الدخول بعد")</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <h6 class="font-weight-bold">الصلاحيات:</h6>
+                        <div class="mt-2">
+                            @if (Model.Role == "SuperAdmin")
+                            {
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>إدارة المشرفين</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>إدارة إعدادات النظام</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>إدارة المنتجات والطلبات</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>إدارة المستخدمين</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>إدارة المراجعات والتعليقات</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>الوصول إلى التقارير والإحصائيات</span>
+                                </div>
+                            }
+                            else if (Model.Role == "Admin")
+                            {
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-times-circle text-danger me-2"></i>
+                                    <span>إدارة المشرفين</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-times-circle text-danger me-2"></i>
+                                    <span>إدارة إعدادات النظام</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>إدارة المنتجات والطلبات</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>إدارة المستخدمين</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>إدارة المراجعات والتعليقات</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>الوصول إلى التقارير والإحصائيات</span>
+                                </div>
+                            }
+                            else if (Model.Role == "Moderator")
+                            {
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-times-circle text-danger me-2"></i>
+                                    <span>إدارة المشرفين</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-times-circle text-danger me-2"></i>
+                                    <span>إدارة إعدادات النظام</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-times-circle text-danger me-2"></i>
+                                    <span>إدارة المنتجات والطلبات</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-times-circle text-danger me-2"></i>
+                                    <span>إدارة المستخدمين</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>إدارة المراجعات والتعليقات</span>
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    <span>الوصول إلى التقارير الأساسية</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- بطاقة النشاط والإحصائيات -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">النشاط والإحصائيات</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-left-primary shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">عدد تسجيلات الدخول</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.LoginCount</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-sign-in-alt fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-left-success shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">الطلبات المعالجة</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.ProcessedOrdersCount</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-shopping-cart fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- سجل النشاط -->
+                    <div class="mb-4">
+                        <h6 class="font-weight-bold mb-3">سجل النشاط</h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="activityTable" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>النشاط</th>
+                                        <th>التاريخ</th>
+                                        <th>التفاصيل</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var activity in Model.ActivityLogs.OrderByDescending(a => a.Timestamp).Take(10))
+                                    {
+                                        <tr>
+                                            <td>
+                                                @switch (activity.ActivityType)
+                                                {
+                                                    case "Login":
+                                                        <span class="badge bg-primary">تسجيل دخول</span>
+                                                        break;
+                                                    case "Logout":
+                                                        <span class="badge bg-secondary">تسجيل خروج</span>
+                                                        break;
+                                                    case "OrderProcessed":
+                                                        <span class="badge bg-success">معالجة طلب</span>
+                                                        break;
+                                                    case "ProductCreated":
+                                                        <span class="badge bg-info">إضافة منتج</span>
+                                                        break;
+                                                    case "ProductUpdated":
+                                                        <span class="badge bg-warning">تعديل منتج</span>
+                                                        break;
+                                                    case "ReviewModerated":
+                                                        <span class="badge bg-dark">مراجعة تعليق</span>
+                                                        break;
+                                                    default:
+                                                        <span class="badge bg-light">نشاط آخر</span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td>@activity.Timestamp.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>@activity.Description</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- رسم بياني للنشاط -->
+                    <div>
+                        <h6 class="font-weight-bold mb-3">نشاط المشرف خلال الشهر الحالي</h6>
+                        <div class="chart-area">
+                            <canvas id="activityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بطاقة الإشعارات والتنبيهات -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">الإشعارات والتنبيهات</h6>
+                    <div>
+                        <button class="btn btn-sm btn-primary" id="sendNotificationBtn">
+                            <i class="fas fa-bell me-1"></i> إرسال إشعار
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        @if (Model.Notifications != null && Model.Notifications.Any())
+                        {
+                            @foreach (var notification in Model.Notifications.OrderByDescending(n => n.CreatedAt).Take(5))
+                            {
+                                <div class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">@notification.Title</h6>
+                                        <small>@notification.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                                    </div>
+                                    <p class="mb-1">@notification.Message</p>
+                                    <small>
+                                        @if (!notification.IsRead)
+                                        {
+                                            <span class="badge bg-danger">غير مقروء</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">مقروء</span>
+                                        }
+                                    </small>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center py-3">
+                                <i class="fas fa-bell-slash fa-3x text-gray-300 mb-3"></i>
+                                <p>لا توجد إشعارات حالياً</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal تعديل المشرف -->
+<div class="modal fade" id="editAdminModal" tabindex="-1" aria-labelledby="editAdminModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editAdminModalLabel">تعديل بيانات المشرف</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="EditAdministrator" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="Id" value="@Model.Id">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="firstName" class="form-label">الاسم الأول</label>
+                            <input type="text" class="form-control" id="firstName" name="FirstName" value="@Model.FirstName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="lastName" class="form-label">الاسم الأخير</label>
+                            <input type="text" class="form-control" id="lastName" name="LastName" value="@Model.LastName" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">البريد الإلكتروني</label>
+                        <input type="email" class="form-control" id="email" name="Email" value="@Model.Email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="phoneNumber" class="form-label">رقم الهاتف</label>
+                        <input type="tel" class="form-control" id="phoneNumber" name="PhoneNumber" value="@Model.PhoneNumber">
+                    </div>
+                    <div class="mb-3">
+                        <label for="role" class="form-label">الدور</label>
+                        <select class="form-select" id="role" name="Role" required>
+                            <option value="">اختر الدور</option>
+                            <option value="Admin" @(Model.Role == "Admin" ? "selected" : "")>مشرف (Admin)</option>
+                            <option value="Moderator" @(Model.Role == "Moderator" ? "selected" : "")>مراقب (Moderator)</option>
+                            <option value="SuperAdmin" @(Model.Role == "SuperAdmin" ? "selected" : "")>مدير عام (SuperAdmin)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="isActive" name="IsActive" @(Model.IsActive ? "checked" : "")>
+                        <label class="form-check-label" for="isActive">حساب نشط</label>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="changePassword">
+                            <label class="form-check-label" for="changePassword">تغيير كلمة المرور</label>
+                        </div>
+                    </div>
+                    <div id="passwordFields" style="display: none;">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="password" class="form-label">كلمة المرور الجديدة</label>
+                                <input type="password" class="form-control" id="password" name="Password">
+                                <div class="form-text">يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، وتتضمن أحرف كبيرة وصغيرة وأرقام ورموز.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="confirmPassword" class="form-label">تأكيد كلمة المرور الجديدة</label>
+                                <input type="password" class="form-control" id="confirmPassword" name="ConfirmPassword">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal حذف المشرف -->
+<div class="modal fade" id="deleteAdminModal" tabindex="-1" aria-labelledby="deleteAdminModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteAdminModalLabel">حذف المشرف</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>هل أنت متأكد من رغبتك في حذف المشرف <span class="fw-bold">@Model.FirstName @Model.LastName</span>؟</p>
+                <p class="text-danger">لا يمكن التراجع عن هذا الإجراء.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <form asp-action="DeleteAdministrator" method="post">
+                    <input type="hidden" name="Id" value="@Model.Id">
+                    <button type="submit" class="btn btn-danger">حذف</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal إرسال إشعار -->
+<div class="modal fade" id="sendNotificationModal" tabindex="-1" aria-labelledby="sendNotificationModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="sendNotificationModalLabel">إرسال إشعار</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="SendNotification" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="UserId" value="@Model.Id">
+                    <div class="mb-3">
+                        <label for="notificationTitle" class="form-label">عنوان الإشعار</label>
+                        <input type="text" class="form-control" id="notificationTitle" name="Title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notificationMessage" class="form-label">نص الإشعار</label>
+                        <textarea class="form-control" id="notificationMessage" name="Message" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="notificationImportant" name="IsImportant">
+                        <label class="form-check-label" for="notificationImportant">إشعار مهم</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">إرسال</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .avatar-circle {
+            width: 100px;
+            height: 100px;
+            background-color: #4e73df;
+            text-align: center;
+            border-radius: 50%;
+            -webkit-border-radius: 50%;
+            -moz-border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .initials {
+            font-size: 40px;
+            line-height: 1;
+            color: #fff;
+            font-weight: bold;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // تهيئة جدول النشاط
+            $('#activityTable').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/Arabic.json"
+                },
+                "order": [[1, "desc"]], // ترتيب حسب التاريخ (تنازلي)
+                "pageLength": 5
+            });
+
+            // إظهار/إخفاء حقول كلمة المرور في نموذج التعديل
+            $('#changePassword').change(function () {
+                if ($(this).is(':checked')) {
+                    $('#passwordFields').show();
+                    $('#password, #confirmPassword').prop('required', true);
+                } else {
+                    $('#passwordFields').hide();
+                    $('#password, #confirmPassword').prop('required', false);
+                }
+            });
+
+            // فتح مودال إرسال الإشعار
+            $('#sendNotificationBtn').click(function () {
+                $('#sendNotificationModal').modal('show');
+            });
+
+            // رسم بياني للنشاط
+            var ctx = document.getElementById('activityChart');
+            var myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['1', '5', '10', '15', '20', '25', '30'],
+                    datasets: [{
+                        label: 'عدد الأنشطة',
+                        data: [5, 8, 3, 7, 4, 6, 2],
+                        backgroundColor: 'rgba(78, 115, 223, 0.05)',
+                        borderColor: 'rgba(78, 115, 223, 1)',
+                        pointRadius: 3,
+                        pointBackgroundColor: 'rgba(78, 115, 223, 1)',
+                        pointBorderColor: 'rgba(78, 115, 223, 1)',
+                        pointHoverRadius: 5,
+                        pointHoverBackgroundColor: 'rgba(78, 115, 223, 1)',
+                        pointHoverBorderColor: 'rgba(78, 115, 223, 1)',
+                        pointHitRadius: 10,
+                        pointBorderWidth: 2,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    layout: {
+                        padding: {
+                            left: 10,
+                            right: 25,
+                            top: 25,
+                            bottom: 0
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'يوم من الشهر'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                beginAtZero: true
+                            },
+                            title: {
+                                display: true,
+                                text: 'عدد الأنشطة'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: "rgb(255,255,255)",
+                            bodyColor: "#858796",
+                            titleMarginBottom: 10,
+                            titleColor: '#6e707e',
+                            titleFontSize: 14,
+                            borderColor: '#dddfeb',
+                            borderWidth: 1,
+                            xPadding: 15,
+                            yPadding: 15,
+                            displayColors: false,
+                            intersect: false,
+                            mode: 'index',
+                            caretPadding: 10
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}

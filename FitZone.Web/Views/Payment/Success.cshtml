@@ -1,0 +1,48 @@
+@{
+    ViewData["Title"] = "تم الدفع بنجاح";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0"><i class="fas fa-check-circle me-2"></i>تم الدفع بنجاح</h3>
+                </div>
+                <div class="card-body text-center">
+                    <div class="payment-success-icon mb-4">
+                        <i class="fas fa-check-circle fa-5x text-success"></i>
+                    </div>
+                    
+                    <h4 class="mb-3">تم معالجة عملية الدفع بنجاح!</h4>
+                    <p class="mb-4">شكراً لك على الطلب. تم تأكيد دفعتك وسيتم معالجة طلبك قريباً.</p>
+                    
+                    <div class="payment-details mb-4">
+                        <div class="row justify-content-center">
+                            <div class="col-md-8">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <p><strong>رقم الطلب:</strong> #@ViewBag.OrderNumber</p>
+                                        <p><strong>رقم المعاملة:</strong> @ViewBag.TransactionId</p>
+                                        <p><strong>المبلغ:</strong> @ViewBag.Amount.ToString("N2") جنيه</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p>تم إرسال تفاصيل الطلب إلى بريدك الإلكتروني.</p>
+                    
+                    <div class="mt-4">
+                        <a asp-controller="Order" asp-action="Details" asp-route-id="@ViewBag.OrderId" class="btn btn-primary me-2">
+                            <i class="fas fa-file-alt me-2"></i>عرض تفاصيل الطلب
+                        </a>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="fas fa-home me-2"></i>العودة للصفحة الرئيسية
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,252 @@
+@model ProductViewModel
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">الرئيسية</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Product" asp-action="Index">المنتجات</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Product Image -->
+        <div class="col-md-5 mb-4">
+            <div class="card">
+                <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/no-image.png" : Model.ImageUrl)" class="card-img-top product-details-img" alt="@Model.Name">
+            </div>
+        </div>
+
+        <!-- Product Details -->
+        <div class="col-md-7">
+            <h1 class="mb-3">@Model.Name</h1>
+            
+            <div class="product-rating mb-3">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    if (i <= Math.Round(Model.AverageRating))
+                    {
+                        <i class="fas fa-star"></i>
+                    }
+                    else
+                    {
+                        <i class="far fa-star"></i>
+                    }
+                }
+                <span class="text-muted ms-2">(@Model.Reviews.Count تقييم)</span>
+            </div>
+
+            <div class="product-details-price mb-3">@Model.Price.ToString("N2") ج.م</div>
+            
+            <div class="product-details-stock mb-3">
+                @if (Model.StockQuantity > 0)
+                {
+                    <span class="badge bg-success">متوفر في المخزون</span>
+                    <span class="text-muted">(@Model.StockQuantity قطعة)</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">غير متوفر</span>
+                }
+            </div>
+
+            <div class="mb-3">
+                <span class="badge bg-info">@(Model.Type switch
+                {
+                    "Clothing" => "ملابس رياضية",
+                    "Equipment" => "معدات رياضية",
+                    "Supplements" => "مكملات غذائية",
+                    "Accessories" => "إكسسوارات",
+                    _ => Model.Type
+                })</span>
+                
+                @if (Model.IsBestSeller)
+                {
+                    <span class="badge bg-warning text-dark ms-2">الأكثر مبيعاً</span>
+                }
+            </div>
+
+            <div class="product-details-description mb-4">
+                @Model.Description
+            </div>
+
+            @if (Model.StockQuantity > 0)
+            {
+                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="mb-4">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="input-group mb-3">
+                                <label class="input-group-text" for="quantity">الكمية</label>
+                                <select class="form-select" id="quantity" name="quantity">
+                                    @for (int i = 1; i <= Math.Min(Model.StockQuantity, 10); i++)
+                                    {
+                                        <option value="@i">@i</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-shopping-cart"></i> أضف إلى السلة
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h2 class="section-title">التقييمات والمراجعات</h2>
+
+            <!-- Add Review Form -->
+            @if (User.Identity.IsAuthenticated)
+            {
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">أضف تقييمك</h5>
+                    </div>
+                    <div class="card-body">
+                        <form asp-controller="Review" asp-action="Create" method="post">
+                            <input type="hidden" name="ProductId" value="@Model.Id" />
+                            
+                            <div class="mb-3">
+                                <label class="form-label">التقييم</label>
+                                <div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="Rating" id="rating1" value="1" required>
+                                        <label class="form-check-label" for="rating1">1</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="Rating" id="rating2" value="2">
+                                        <label class="form-check-label" for="rating2">2</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="Rating" id="rating3" value="3">
+                                        <label class="form-check-label" for="rating3">3</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="Rating" id="rating4" value="4">
+                                        <label class="form-check-label" for="rating4">4</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="Rating" id="rating5" value="5">
+                                        <label class="form-check-label" for="rating5">5</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="comment" class="form-label">التعليق</label>
+                                <textarea class="form-control" id="comment" name="Comment" rows="3" required></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">إرسال التقييم</button>
+                        </form>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mb-4">
+                    <a asp-controller="Account" asp-action="Login">سجل دخول</a> لإضافة تقييمك للمنتج.
+                </div>
+            }
+
+            <!-- Reviews List -->
+            @if (Model.Reviews.Any())
+            {
+                <div class="reviews-list">
+                    @foreach (var review in Model.Reviews.OrderByDescending(r => r.CreatedAt))
+                    {
+                        <div class="review-card">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <span class="review-user">@review.UserName</span>
+                                    <span class="review-date ms-2">@review.CreatedAt.ToString("dd/MM/yyyy")</span>
+                                </div>
+                                @if (User.Identity.IsAuthenticated && User.Identity.Name == review.UserName)
+                                {
+                                    <div>
+                                        <a asp-controller="Review" asp-action="Edit" asp-route-id="@review.Id" class="btn btn-sm btn-outline-secondary">تعديل</a>
+                                        <a asp-controller="Review" asp-action="Delete" asp-route-id="@review.Id" class="btn btn-sm btn-outline-danger">حذف</a>
+                                    </div>
+                                }
+                            </div>
+                            <div class="review-rating">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= review.Rating)
+                                    {
+                                        <i class="fas fa-star"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="far fa-star"></i>
+                                    }
+                                }
+                            </div>
+                            <p>@review.Comment</p>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-light">
+                    لا توجد تقييمات لهذا المنتج حتى الآن. كن أول من يقيم هذا المنتج!
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    @if (ViewBag.RelatedProducts != null && ((IEnumerable<ProductViewModel>)ViewBag.RelatedProducts).Any())
+    {
+        <div class="row mt-5">
+            <div class="col-12">
+                <h2 class="section-title">منتجات ذات صلة</h2>
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+                    @foreach (var relatedProduct in (IEnumerable<ProductViewModel>)ViewBag.RelatedProducts)
+                    {
+                        <div class="col">
+                            <div class="card product-card h-100">
+                                <div class="product-img-container">
+                                    <img src="@(string.IsNullOrEmpty(relatedProduct.ImageUrl) ? "/images/no-image.png" : relatedProduct.ImageUrl)" class="card-img-top product-img" alt="@relatedProduct.Name">
+                                </div>
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title">@relatedProduct.Name</h5>
+                                    <div class="product-rating mb-2">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            if (i <= Math.Round(relatedProduct.AverageRating))
+                                            {
+                                                <i class="fas fa-star"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="far fa-star"></i>
+                                            }
+                                        }
+                                        <span class="text-muted ms-1">(@relatedProduct.Reviews.Count)</span>
+                                    </div>
+                                    <p class="product-price mb-2">@relatedProduct.Price.ToString("N2") ج.م</p>
+                                    <div class="mt-auto">
+                                        <a asp-controller="Product" asp-action="Details" asp-route-id="@relatedProduct.Id" class="btn btn-outline-primary btn-sm">التفاصيل</a>
+                                        <a asp-controller="Cart" asp-action="AddToCart" asp-route-id="@relatedProduct.Id" class="btn btn-primary btn-sm">أضف للسلة</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,145 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "الرئيسية";
+}
+
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4">مرحباً بك في FitZone</h1>
+        <p class="lead">متجرك المتخصص للمنتجات الرياضية وكل ما تحتاجه للياقة البدنية</p>
+        <a asp-controller="Product" asp-action="Index" class="btn btn-primary btn-lg mt-3">تسوق الآن</a>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Best Sellers Section -->
+    <section class="mb-5">
+        <h2 class="section-title">الأكثر مبيعاً</h2>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            @foreach (var product in Model.BestSellerProducts)
+            {
+                <div class="col">
+                    <div class="card product-card h-100">
+                        <div class="product-img-container">
+                            <img src="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/no-image.png" : product.ImageUrl)" class="card-img-top product-img" alt="@product.Name">
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">@product.Name</h5>
+                            <div class="product-rating mb-2">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= Math.Round(product.AverageRating))
+                                    {
+                                        <i class="fas fa-star"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="far fa-star"></i>
+                                    }
+                                }
+                                <span class="text-muted ms-1">(@product.Reviews.Count)</span>
+                            </div>
+                            <p class="product-price mb-2">@product.Price.ToString("N2") ج.م</p>
+                            <div class="mt-auto">
+                                <a asp-controller="Product" asp-action="Details" asp-route-id="@product.Id" class="btn btn-outline-primary btn-sm">التفاصيل</a>
+                                <a asp-controller="Cart" asp-action="AddToCart" asp-route-id="@product.Id" class="btn btn-primary btn-sm">أضف للسلة</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="text-center mt-4">
+            <a asp-controller="Product" asp-action="BestSellers" class="btn btn-outline-primary">عرض المزيد</a>
+        </div>
+    </section>
+
+    <!-- Latest Products Section -->
+    <section class="mb-5">
+        <h2 class="section-title">أحدث المنتجات</h2>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            @foreach (var product in Model.LatestProducts)
+            {
+                <div class="col">
+                    <div class="card product-card h-100">
+                        <div class="product-img-container">
+                            <img src="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/no-image.png" : product.ImageUrl)" class="card-img-top product-img" alt="@product.Name">
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">@product.Name</h5>
+                            <div class="product-rating mb-2">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= Math.Round(product.AverageRating))
+                                    {
+                                        <i class="fas fa-star"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="far fa-star"></i>
+                                    }
+                                }
+                                <span class="text-muted ms-1">(@product.Reviews.Count)</span>
+                            </div>
+                            <p class="product-price mb-2">@product.Price.ToString("N2") ج.م</p>
+                            <div class="mt-auto">
+                                <a asp-controller="Product" asp-action="Details" asp-route-id="@product.Id" class="btn btn-outline-primary btn-sm">التفاصيل</a>
+                                <a asp-controller="Cart" asp-action="AddToCart" asp-route-id="@product.Id" class="btn btn-primary btn-sm">أضف للسلة</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="text-center mt-4">
+            <a asp-controller="Product" asp-action="Index" class="btn btn-outline-primary">عرض كل المنتجات</a>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="mb-5">
+        <h2 class="section-title">تسوق حسب القسم</h2>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            <div class="col">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-tshirt fa-3x mb-3 text-primary"></i>
+                        <h5 class="card-title">ملابس رياضية</h5>
+                        <p class="card-text">تشكيلة واسعة من الملابس الرياضية عالية الجودة</p>
+                        <a asp-controller="Product" asp-action="ByType" asp-route-type="Clothing" class="btn btn-outline-primary">تسوق الآن</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-dumbbell fa-3x mb-3 text-primary"></i>
+                        <h5 class="card-title">معدات رياضية</h5>
+                        <p class="card-text">معدات رياضية احترافية لتحسين أدائك</p>
+                        <a asp-controller="Product" asp-action="ByType" asp-route-type="Equipment" class="btn btn-outline-primary">تسوق الآن</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-pills fa-3x mb-3 text-primary"></i>
+                        <h5 class="card-title">مكملات غذائية</h5>
+                        <p class="card-text">مكملات غذائية لدعم نظامك الغذائي وتحسين النتائج</p>
+                        <a asp-controller="Product" asp-action="ByType" asp-route-type="Supplements" class="btn btn-outline-primary">تسوق الآن</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fas fa-heartbeat fa-3x mb-3 text-primary"></i>
+                        <h5 class="card-title">إكسسوارات</h5>
+                        <p class="card-text">إكسسوارات رياضية متنوعة لتكمل تجربتك الرياضية</p>
+                        <a asp-controller="Product" asp-action="ByType" asp-route-type="Accessories" class="btn btn-outline-primary">تسوق الآن</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

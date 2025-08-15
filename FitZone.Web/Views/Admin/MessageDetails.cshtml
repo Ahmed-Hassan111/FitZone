@@ -1,0 +1,153 @@
+@model ContactMessage
+@{
+    ViewData["Title"] = "تفاصيل الرسالة";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">تفاصيل الرسالة</h4>
+                    <a asp-action="Contact" class="btn btn-light btn-sm">
+                        <i class="fas fa-arrow-left"></i> العودة إلى قائمة الرسائل
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0">معلومات المرسل</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3 row">
+                                        <label class="col-sm-3 col-form-label fw-bold">الاسم:</label>
+                                        <div class="col-sm-9">
+                                            <p class="form-control-plaintext">@Model.Name</p>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label class="col-sm-3 col-form-label fw-bold">البريد الإلكتروني:</label>
+                                        <div class="col-sm-9">
+                                            <p class="form-control-plaintext">@Model.Email</p>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label class="col-sm-3 col-form-label fw-bold">تاريخ الإرسال:</label>
+                                        <div class="col-sm-9">
+                                            <p class="form-control-plaintext">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</p>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3 row">
+                                        <label class="col-sm-3 col-form-label fw-bold">الحالة:</label>
+                                        <div class="col-sm-9">
+                                            @if (Model.IsRead)
+                                            {
+                                                <span class="badge bg-success">تمت القراءة</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning">جديد</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0">محتوى الرسالة</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3 row">
+                                        <label class="col-sm-3 col-form-label fw-bold">الموضوع:</label>
+                                        <div class="col-sm-9">
+                                            <p class="form-control-plaintext">@Model.Subject</p>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">الرسالة:</label>
+                                        <div class="p-3 bg-light rounded">
+                                            <p style="white-space: pre-wrap;">@Model.Message</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mt-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">الرد على الرسالة</h5>
+                        </div>
+                        <div class="card-body">
+                            <form asp-action="ReplyMessage" method="post">
+                                <input type="hidden" name="MessageId" value="@Model.Id" />
+                                <div class="mb-3">
+                                    <label for="replySubject" class="form-label">موضوع الرد</label>
+                                    <input type="text" class="form-control" id="replySubject" name="Subject" value="رد: @Model.Subject" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="replyMessage" class="form-label">نص الرد</label>
+                                    <textarea class="form-control" id="replyMessage" name="Message" rows="5" required></textarea>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-paper-plane"></i> إرسال الرد
+                                    </button>
+                                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                        <i class="fas fa-trash"></i> حذف الرسالة
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Delete Modal -->
+                    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="deleteModalLabel">تأكيد الحذف</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    هل أنت متأكد من رغبتك في حذف هذه الرسالة من <strong>@Model.Name</strong>؟
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                                    <form asp-action="DeleteMessage" asp-route-id="@Model.Id" method="post">
+                                        <button type="submit" class="btn btn-danger">حذف</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // تحديث حالة الرسالة إلى "تمت القراءة" عند فتح الصفحة
+            @if (!Model.IsRead)
+            {
+                <text>
+                $.ajax({
+                    url: '@Url.Action("MarkAsRead", "Admin", new { id = Model.Id })',
+                    type: 'POST',
+                    success: function (result) {
+                        console.log('تم تحديث حالة الرسالة إلى "تمت القراءة"');
+                    }
+                });
+                </text>
+            }
+        });
+    </script>
+}

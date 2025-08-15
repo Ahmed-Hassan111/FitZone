@@ -1,0 +1,214 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "إتمام الطلب";
+}
+
+<div class="container">
+    <h1 class="mb-4">إتمام الطلب</h1>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-controller="Order" asp-action="PlaceOrder" method="post">
+                <!-- Shipping Information -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">معلومات الشحن</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="FirstName" class="form-label">الاسم الأول</label>
+                                <input asp-for="FirstName" class="form-control" required>
+                                <span asp-validation-for="FirstName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="LastName" class="form-label">الاسم الأخير</label>
+                                <input asp-for="LastName" class="form-control" required>
+                                <span asp-validation-for="LastName" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label">البريد الإلكتروني</label>
+                            <input asp-for="Email" type="email" class="form-control" required>
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="PhoneNumber" class="form-label">رقم الهاتف</label>
+                            <input asp-for="PhoneNumber" class="form-control" required>
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Address" class="form-label">العنوان</label>
+                            <input asp-for="Address" class="form-control" required>
+                            <span asp-validation-for="Address" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="City" class="form-label">المدينة</label>
+                                <input asp-for="City" class="form-control" required>
+                                <span asp-validation-for="City" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="PostalCode" class="form-label">الرمز البريدي</label>
+                                <input asp-for="PostalCode" class="form-control">
+                                <span asp-validation-for="PostalCode" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Notes" class="form-label">ملاحظات إضافية</label>
+                            <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Notes" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">طريقة الدفع</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="PaymentMethod" id="paymentCash" value="CashOnDelivery" checked onchange="togglePaymentFields()">
+                            <label class="form-check-label" for="paymentCash">
+                                <i class="fas fa-money-bill-wave me-2"></i>الدفع عند الاستلام
+                            </label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="PaymentMethod" id="paymentCard" value="CreditCard" onchange="togglePaymentFields()">
+                            <label class="form-check-label" for="paymentCard">
+                                <i class="fas fa-credit-card me-2"></i>بطاقة ائتمان
+                            </label>
+                        </div>
+
+                        <div id="creditCardFields" class="mt-3" style="display: none;">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>سيتم تحويلك إلى صفحة الدفع الآمنة بعد تأكيد الطلب.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">ملخص الطلب</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>المنتج</th>
+                                        <th>السعر</th>
+                                        <th>الكمية</th>
+                                        <th>الإجمالي</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.CartItems)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/no-image.png" : item.ImageUrl)" alt="@item.ProductName" class="cart-item-img me-3">
+                                                    <div>
+                                                        <h6 class="mb-0">@item.ProductName</h6>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>@item.UnitPrice.ToString("N2") ج.م</td>
+                                            <td>@item.Quantity</td>
+                                            <td>@((item.UnitPrice * item.Quantity).ToString("N2")) ج.م</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>إجمالي المنتجات:</span>
+                                <span>@Model.SubTotal.ToString("N2") ج.م</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>الشحن:</span>
+                                <span>@Model.ShippingCost.ToString("N2") ج.م</span>
+                            </div>
+                            @if (Model.Discount > 0)
+                            {
+                                <div class="d-flex justify-content-between mb-2 text-success">
+                                    <span>الخصم:</span>
+                                    <span>-@Model.Discount.ToString("N2") ج.م</span>
+                                </div>
+                            }
+                            <hr>
+                            <div class="d-flex justify-content-between mb-3 fw-bold">
+                                <span>الإجمالي:</span>
+                                <span>@Model.Total.ToString("N2") ج.م</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mb-4">
+                    <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>العودة إلى السلة
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check me-2"></i>تأكيد الطلب
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Order Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">معلومات الطلب</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>عدد المنتجات:</strong> @Model.CartItems.Count</p>
+                    <p><strong>إجمالي الكمية:</strong> @Model.CartItems.Sum(i => i.Quantity)</p>
+                    <p><strong>تكلفة الشحن:</strong> @Model.ShippingCost.ToString("N2") ج.م</p>
+                    <p><strong>الإجمالي:</strong> @Model.Total.ToString("N2") ج.م</p>
+                </div>
+            </div>
+
+            <!-- Shipping Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">معلومات الشحن</h5>
+                </div>
+                <div class="card-body">
+                    <p>سيتم توصيل طلبك خلال 3-5 أيام عمل من تاريخ تأكيد الطلب.</p>
+                    <p>يمكنك متابعة حالة طلبك من خلال حسابك الشخصي.</p>
+                    <p>للاستفسارات، يرجى التواصل مع خدمة العملاء على الرقم: <strong>01234567890</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function togglePaymentFields() {
+            const creditCardFields = document.getElementById('creditCardFields');
+            const paymentCardRadio = document.getElementById('paymentCard');
+            
+            if (paymentCardRadio.checked) {
+                creditCardFields.style.display = 'block';
+            } else {
+                creditCardFields.style.display = 'none';
+            }
+        }
+    </script>
+    
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

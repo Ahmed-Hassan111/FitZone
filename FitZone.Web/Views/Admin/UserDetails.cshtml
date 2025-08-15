@@ -1,0 +1,446 @@
+@model User
+@{
+    ViewData["Title"] = "تفاصيل المستخدم";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">تفاصيل المستخدم</h1>
+        <a asp-action="Users" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> العودة إلى قائمة المستخدمين
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- معلومات المستخدم الأساسية -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">معلومات المستخدم</h6>
+                    <div>
+                        <button type="button" class="btn @(Model.IsActive ? "btn-warning" : "btn-success") btn-sm" data-bs-toggle="modal" data-bs-target="#statusModal">
+                            <i class="fas @(Model.IsActive ? "fa-ban" : "fa-check")"></i>
+                            @(Model.IsActive ? "تعطيل" : "تفعيل") الحساب
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-center">
+                    <div class="avatar-circle mx-auto mb-4">
+                        <span class="initials">@(Model.FirstName.Substring(0, 1))@(Model.LastName.Substring(0, 1))</span>
+                    </div>
+                    <h4 class="mb-3">@Model.FirstName @Model.LastName</h4>
+                    <p class="mb-2">
+                        <i class="fas fa-envelope text-primary me-2"></i> @Model.Email
+                    </p>
+                    <p class="mb-2">
+                        <i class="fas fa-phone text-primary me-2"></i> @Model.PhoneNumber
+                    </p>
+                    <p class="mb-2">
+                        <i class="fas fa-calendar text-primary me-2"></i> تاريخ التسجيل: @Model.RegisteredAt.ToString("dd/MM/yyyy")
+                    </p>
+                    <p class="mb-2">
+                        <i class="fas fa-clock text-primary me-2"></i> آخر تسجيل دخول: @(Model.LastLoginAt?.ToString("dd/MM/yyyy HH:mm") ?? "لم يسجل الدخول بعد")
+                    </p>
+                    <p class="mb-2">
+                        <i class="fas fa-toggle-on text-primary me-2"></i> الحالة:
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">نشط</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">معطل</span>
+                        }
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- معلومات العنوان -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">معلومات العنوان</h6>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.Address))
+                    {
+                        <div class="mb-3">
+                            <p class="mb-1 text-muted">العنوان</p>
+                            <p class="font-weight-bold">@Model.Address</p>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted">المدينة</p>
+                                <p class="font-weight-bold">@Model.City</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted">الرمز البريدي</p>
+                                <p class="font-weight-bold">@Model.PostalCode</p>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-map-marker-alt fa-3x text-muted mb-3"></i>
+                            <p>لم يقم المستخدم بإضافة معلومات العنوان بعد.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- إحصائيات المستخدم -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">إحصائيات المستخدم</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-left-primary shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">عدد الطلبات</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Orders.Count()</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-shopping-cart fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-left-success shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">إجمالي المشتريات</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Orders.Where(o => o.Status != "Cancelled").Sum(o => o.TotalAmount).ToString("C")</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-left-info shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">عدد المراجعات</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Reviews.Count()</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-comments fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-left-warning shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">متوسط التقييم</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                @{
+                                                    var avgRating = Model.Reviews.Any() ? Model.Reviews.Average(r => r.Rating) : 0;
+                                                }
+                                                @avgRating.ToString("F1")
+                                            </div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-star fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- طلبات المستخدم -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">طلبات المستخدم</h6>
+        </div>
+        <div class="card-body">
+            @if (Model.Orders.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="ordersTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>رقم الطلب</th>
+                                <th>تاريخ الطلب</th>
+                                <th>المبلغ الإجمالي</th>
+                                <th>طريقة الدفع</th>
+                                <th>حالة الدفع</th>
+                                <th>حالة الطلب</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.Orders.OrderByDescending(o => o.OrderDate))
+                            {
+                                <tr>
+                                    <td>#@order.OrderNumber</td>
+                                    <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@order.TotalAmount.ToString("C")</td>
+                                    <td>
+                                        @switch (order.PaymentMethod)
+                                        {
+                                            case "CashOnDelivery":
+                                                <span>الدفع عند الاستلام</span>
+                                                break;
+                                            case "CreditCard":
+                                                <span>بطاقة ائتمان</span>
+                                                break;
+                                            default:
+                                                <span>@order.PaymentMethod</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td>
+                                        @switch (order.PaymentStatus)
+                                        {
+                                            case "Pending":
+                                                <span class="badge bg-warning">قيد الانتظار</span>
+                                                break;
+                                            case "Paid":
+                                                <span class="badge bg-success">مدفوع</span>
+                                                break;
+                                            case "Failed":
+                                                <span class="badge bg-danger">فشل الدفع</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-secondary">@order.PaymentStatus</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td>
+                                        @switch (order.Status)
+                                        {
+                                            case "Pending":
+                                                <span class="badge bg-warning">قيد الانتظار</span>
+                                                break;
+                                            case "Processing":
+                                                <span class="badge bg-info">قيد المعالجة</span>
+                                                break;
+                                            case "Shipped":
+                                                <span class="badge bg-primary">تم الشحن</span>
+                                                break;
+                                            case "Delivered":
+                                                <span class="badge bg-success">تم التسليم</span>
+                                                break;
+                                            case "Cancelled":
+                                                <span class="badge bg-danger">ملغي</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-secondary">@order.Status</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="OrderDetails" asp-route-id="@order.Id" class="btn btn-info btn-sm">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                    <p>لم يقم المستخدم بإجراء أي طلبات بعد.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- مراجعات المستخدم -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">مراجعات المستخدم</h6>
+        </div>
+        <div class="card-body">
+            @if (Model.Reviews.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="reviewsTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>المنتج</th>
+                                <th>التقييم</th>
+                                <th>التعليق</th>
+                                <th>تاريخ النشر</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var review in Model.Reviews.OrderByDescending(r => r.CreatedAt))
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="@review.Product.ImageUrl" alt="@review.Product.Name" class="img-thumbnail me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                            <div>
+                                                <a href="@Url.Action("ProductDetails", new { id = review.ProductId })" class="text-primary font-weight-bold">@review.Product.Name</a>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="rating-stars">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= review.Rating)
+                                                {
+                                                    <i class="fas fa-star text-warning"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="far fa-star text-warning"></i>
+                                                }
+                                            }
+                                            <span class="ms-1">(@review.Rating)</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if (review.Comment.Length > 100)
+                                        {
+                                            @(review.Comment.Substring(0, 100) + "...")
+                                        }
+                                        else
+                                        {
+                                            @review.Comment
+                                        }
+                                    </td>
+                                    <td>@review.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        @if (review.IsApproved)
+                                        {
+                                            <span class="badge bg-success">معتمد</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning">قيد المراجعة</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a href="@Url.Action("ReviewDetails", new { id = review.Id })" class="btn btn-info btn-sm">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                    <p>لم يقم المستخدم بإضافة أي مراجعات بعد.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Status Modal -->
+<div class="modal fade" id="statusModal" tabindex="-1" aria-labelledby="statusModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="statusModalLabel">
+                    @(Model.IsActive ? "تعطيل" : "تفعيل") حساب المستخدم
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                هل أنت متأكد من رغبتك في @(Model.IsActive ? "تعطيل" : "تفعيل") حساب المستخدم @Model.FirstName @Model.LastName؟
+                @if (Model.IsActive)
+                {
+                    <div class="alert alert-warning mt-3">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        تعطيل الحساب سيمنع المستخدم من تسجيل الدخول وإجراء أي عمليات على الموقع.
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <form asp-action="ToggleUserStatus" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="returnToDetails" value="true" />
+                    <button type="submit" class="btn @(Model.IsActive ? "btn-warning" : "btn-success")">
+                        @(Model.IsActive ? "تعطيل" : "تفعيل") الحساب
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .avatar-circle {
+            width: 100px;
+            height: 100px;
+            background-color: #4e73df;
+            text-align: center;
+            border-radius: 50%;
+            -webkit-border-radius: 50%;
+            -moz-border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .initials {
+            font-size: 42px;
+            line-height: 1;
+            color: #fff;
+            font-weight: bold;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#ordersTable').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/Arabic.json"
+                },
+                "order": [[1, "desc"]] // ترتيب حسب تاريخ الطلب (تنازلي)
+            });
+
+            $('#reviewsTable').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/Arabic.json"
+                },
+                "order": [[3, "desc"]] // ترتيب حسب تاريخ النشر (تنازلي)
+            });
+        });
+    </script>
+}

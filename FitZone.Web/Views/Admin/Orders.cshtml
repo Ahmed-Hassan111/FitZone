@@ -1,0 +1,202 @@
+@model IEnumerable<Order>
+@{
+    ViewData["Title"] = "إدارة الطلبات";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">إدارة الطلبات</h1>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-primary">قائمة الطلبات</h6>
+            <div class="btn-group">
+                <button type="button" class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    تصفية حسب الحالة
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="@Url.Action("Orders")">جميع الطلبات</a></li>
+                    <li><a class="dropdown-item" href="@Url.Action("Orders", new { status = "Pending" })">قيد الانتظار</a></li>
+                    <li><a class="dropdown-item" href="@Url.Action("Orders", new { status = "Processing" })">قيد المعالجة</a></li>
+                    <li><a class="dropdown-item" href="@Url.Action("Orders", new { status = "Shipped" })">تم الشحن</a></li>
+                    <li><a class="dropdown-item" href="@Url.Action("Orders", new { status = "Delivered" })">تم التسليم</a></li>
+                    <li><a class="dropdown-item" href="@Url.Action("Orders", new { status = "Cancelled" })">ملغي</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="ordersTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>رقم الطلب</th>
+                            <th>العميل</th>
+                            <th>تاريخ الطلب</th>
+                            <th>المبلغ الإجمالي</th>
+                            <th>طريقة الدفع</th>
+                            <th>حالة الدفع</th>
+                            <th>حالة الطلب</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            <tr>
+                                <td>#@order.OrderNumber</td>
+                                <td>@order.FirstName @order.LastName</td>
+                                <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@order.TotalAmount.ToString("C")</td>
+                                <td>
+                                    @switch (order.PaymentMethod)
+                                    {
+                                        case "CashOnDelivery":
+                                            <span>الدفع عند الاستلام</span>
+                                            break;
+                                        case "CreditCard":
+                                            <span>بطاقة ائتمان</span>
+                                            break;
+                                        default:
+                                            <span>@order.PaymentMethod</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @switch (order.PaymentStatus)
+                                    {
+                                        case "Pending":
+                                            <span class="badge bg-warning">قيد الانتظار</span>
+                                            break;
+                                        case "Paid":
+                                            <span class="badge bg-success">مدفوع</span>
+                                            break;
+                                        case "Failed":
+                                            <span class="badge bg-danger">فشل الدفع</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary">@order.PaymentStatus</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @switch (order.Status)
+                                    {
+                                        case "Pending":
+                                            <span class="badge bg-warning">قيد الانتظار</span>
+                                            break;
+                                        case "Processing":
+                                            <span class="badge bg-info">قيد المعالجة</span>
+                                            break;
+                                        case "Shipped":
+                                            <span class="badge bg-primary">تم الشحن</span>
+                                            break;
+                                        case "Delivered":
+                                            <span class="badge bg-success">تم التسليم</span>
+                                            break;
+                                        case "Cancelled":
+                                            <span class="badge bg-danger">ملغي</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-secondary">@order.Status</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a asp-action="OrderDetails" asp-route-id="@order.Id" class="btn btn-info btn-sm">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#updateStatusModal@(order.Id)">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </div>
+
+                                    <!-- Update Status Modal -->
+                                    <div class="modal fade" id="updateStatusModal@(order.Id)" tabindex="-1" aria-labelledby="updateStatusModalLabel@(order.Id)" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="updateStatusModalLabel@(order.Id)">تحديث حالة الطلب #@order.OrderNumber</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <form asp-action="UpdateOrderStatus" method="post">
+                                                    <div class="modal-body">
+                                                        <input type="hidden" name="Id" value="@order.Id" />
+                                                        
+                                                        <div class="mb-3">
+                                                            <label for="status@(order.Id)" class="form-label">حالة الطلب</label>
+                                                            <select id="status@(order.Id)" name="Status" class="form-select" required>
+                                                                <option value="Pending" @(order.Status == "Pending" ? "selected" : "")>قيد الانتظار</option>
+                                                                <option value="Processing" @(order.Status == "Processing" ? "selected" : "")>قيد المعالجة</option>
+                                                                <option value="Shipped" @(order.Status == "Shipped" ? "selected" : "")>تم الشحن</option>
+                                                                <option value="Delivered" @(order.Status == "Delivered" ? "selected" : "")>تم التسليم</option>
+                                                                <option value="Cancelled" @(order.Status == "Cancelled" ? "selected" : "")>ملغي</option>
+                                                            </select>
+                                                        </div>
+                                                        
+                                                        <div class="mb-3">
+                                                            <label for="paymentStatus@(order.Id)" class="form-label">حالة الدفع</label>
+                                                            <select id="paymentStatus@(order.Id)" name="PaymentStatus" class="form-select" required>
+                                                                <option value="Pending" @(order.PaymentStatus == "Pending" ? "selected" : "")>قيد الانتظار</option>
+                                                                <option value="Paid" @(order.PaymentStatus == "Paid" ? "selected" : "")>مدفوع</option>
+                                                                <option value="Failed" @(order.PaymentStatus == "Failed" ? "selected" : "")>فشل الدفع</option>
+                                                            </select>
+                                                        </div>
+                                                        
+                                                        <div class="mb-3" id="trackingInfoDiv@(order.Id)" style="display: @(order.Status == "Shipped" ? "block" : "none")">
+                                                            <label for="trackingNumber@(order.Id)" class="form-label">رقم التتبع</label>
+                                                            <input type="text" id="trackingNumber@(order.Id)" name="TrackingNumber" class="form-control" value="@order.TrackingNumber" />
+                                                        </div>
+                                                        
+                                                        <div class="mb-3">
+                                                            <label for="notes@(order.Id)" class="form-label">ملاحظات</label>
+                                                            <textarea id="notes@(order.Id)" name="Notes" class="form-control" rows="3">@order.Notes</textarea>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                                                        <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // تطبيق DataTables للحصول على ميزات البحث والترتيب والتصفح
+            $('#ordersTable').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/Arabic.json"
+                },
+                "order": [[2, "desc"]] // ترتيب حسب تاريخ الطلب (تنازلي)
+            });
+            
+            // إظهار/إخفاء حقل رقم التتبع عند تغيير حالة الطلب إلى "تم الشحن"
+            @foreach (var order in Model)
+            {
+                <text>
+                $('#status@(order.Id)').change(function() {
+                    if ($(this).val() === 'Shipped') {
+                        $('#trackingInfoDiv@(order.Id)').show();
+                    } else {
+                        $('#trackingInfoDiv@(order.Id)').hide();
+                    }
+                });
+                </text>
+            }
+        });
+    </script>
+}

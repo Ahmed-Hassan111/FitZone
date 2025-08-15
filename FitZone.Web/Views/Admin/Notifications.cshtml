@@ -1,0 +1,623 @@
+@model List<Notification>
+@{
+    ViewData["Title"] = "إدارة الإشعارات";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">إدارة الإشعارات</h1>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createNotificationModal">
+            <i class="fas fa-plus-circle me-1"></i> إنشاء إشعار جديد
+        </button>
+    </div>
+
+    <!-- بطاقات ملخص الإشعارات -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">إجمالي الإشعارات</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-bell fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">إشعارات نشطة</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count(n => n.IsActive)</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">إشعارات عامة</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count(n => n.Type == "General")</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-globe fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">إشعارات مستهدفة</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.Count(n => n.Type == "Targeted")</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- جدول الإشعارات -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-primary">قائمة الإشعارات</h6>
+            <div class="btn-group">
+                <button type="button" class="btn btn-sm btn-outline-primary filter-btn active" data-filter="all">الكل</button>
+                <button type="button" class="btn btn-sm btn-outline-primary filter-btn" data-filter="active">نشط</button>
+                <button type="button" class="btn btn-sm btn-outline-primary filter-btn" data-filter="inactive">غير نشط</button>
+                <button type="button" class="btn btn-sm btn-outline-primary filter-btn" data-filter="general">عام</button>
+                <button type="button" class="btn btn-sm btn-outline-primary filter-btn" data-filter="targeted">مستهدف</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="notificationsTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>العنوان</th>
+                            <th>المحتوى</th>
+                            <th>النوع</th>
+                            <th>تاريخ البدء</th>
+                            <th>تاريخ الانتهاء</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var notification in Model.OrderByDescending(n => n.CreatedAt))
+                        {
+                            <tr class="notification-row @(notification.IsActive ? "active" : "inactive") @notification.Type.ToLower()">
+                                <td>@notification.Title</td>
+                                <td>
+                                    @if (notification.Content.Length > 50)
+                                    {
+                                        @(notification.Content.Substring(0, 50) + "...")
+                                    }
+                                    else
+                                    {
+                                        @notification.Content
+                                    }
+                                </td>
+                                <td>
+                                    @switch (notification.Type)
+                                    {
+                                        case "General":
+                                            <span class="badge bg-info">عام</span>
+                                            break;
+                                        case "Targeted":
+                                            <span class="badge bg-warning">مستهدف</span>
+                                            break;
+                                        case "Promotional":
+                                            <span class="badge bg-primary">ترويجي</span>
+                                            break;
+                                        case "System":
+                                            <span class="badge bg-secondary">نظام</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-dark">@notification.Type</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>@notification.StartDate.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    @if (notification.EndDate.HasValue)
+                                    {
+                                        @notification.EndDate.Value.ToString("dd/MM/yyyy")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">غير محدد</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (notification.IsActive)
+                                    {
+                                        <span class="badge bg-success">نشط</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">غير نشط</span>
+                                    }
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-info btn-sm view-notification" data-id="@notification.Id" data-bs-toggle="modal" data-bs-target="#viewNotificationModal">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-primary btn-sm edit-notification" data-id="@notification.Id" data-bs-toggle="modal" data-bs-target="#editNotificationModal">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button type="button" class="btn @(notification.IsActive ? "btn-warning" : "btn-success") btn-sm toggle-status" data-id="@notification.Id" data-status="@notification.IsActive">
+                                        <i class="fas @(notification.IsActive ? "fa-ban" : "fa-check")"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-danger btn-sm delete-notification" data-id="@notification.Id" data-bs-toggle="modal" data-bs-target="#deleteNotificationModal">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal إنشاء إشعار جديد -->
+<div class="modal fade" id="createNotificationModal" tabindex="-1" aria-labelledby="createNotificationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createNotificationModalLabel">إنشاء إشعار جديد</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="CreateNotification" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">العنوان</label>
+                        <input type="text" class="form-control" id="title" name="Title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="content" class="form-label">المحتوى</label>
+                        <textarea class="form-control" id="content" name="Content" rows="4" required></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="type" class="form-label">النوع</label>
+                            <select class="form-select" id="type" name="Type" required>
+                                <option value="General">عام</option>
+                                <option value="Targeted">مستهدف</option>
+                                <option value="Promotional">ترويجي</option>
+                                <option value="System">نظام</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3 targeted-options" style="display: none;">
+                            <label for="targetUserGroup" class="form-label">المجموعة المستهدفة</label>
+                            <select class="form-select" id="targetUserGroup" name="TargetUserGroup">
+                                <option value="">اختر المجموعة المستهدفة</option>
+                                <option value="NewUsers">مستخدمين جدد</option>
+                                <option value="PremiumUsers">مستخدمين مميزين</option>
+                                <option value="InactiveUsers">مستخدمين غير نشطين</option>
+                                <option value="HighSpenders">مشترين بمبالغ كبيرة</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="startDate" class="form-label">تاريخ البدء</label>
+                            <input type="date" class="form-control" id="startDate" name="StartDate" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="endDate" class="form-label">تاريخ الانتهاء (اختياري)</label>
+                            <input type="date" class="form-control" id="endDate" name="EndDate">
+                        </div>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="isActive" name="IsActive" checked>
+                        <label class="form-check-label" for="isActive">نشط</label>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="sendEmail" name="SendEmail">
+                        <label class="form-check-label" for="sendEmail">إرسال بريد إلكتروني</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">إنشاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal عرض تفاصيل الإشعار -->
+<div class="modal fade" id="viewNotificationModal" tabindex="-1" aria-labelledby="viewNotificationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewNotificationModalLabel">تفاصيل الإشعار</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h4 id="viewTitle" class="mb-3"></h4>
+                        <p id="viewContent" class="mb-4"></p>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title">معلومات الإشعار</h6>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>النوع:</span>
+                                        <span id="viewType" class="badge"></span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>تاريخ البدء:</span>
+                                        <span id="viewStartDate"></span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>تاريخ الانتهاء:</span>
+                                        <span id="viewEndDate"></span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>الحالة:</span>
+                                        <span id="viewStatus" class="badge"></span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span>تاريخ الإنشاء:</span>
+                                        <span id="viewCreatedAt"></span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="viewTargetSection" class="mt-4" style="display: none;">
+                    <h6>المجموعة المستهدفة</h6>
+                    <p id="viewTargetGroup"></p>
+                </div>
+                <div id="viewStatsSection" class="mt-4">
+                    <h6>إحصائيات</h6>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h3 id="viewTotalSent" class="mb-0">0</h3>
+                                    <p class="text-muted mb-0">إجمالي الإرسال</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h3 id="viewTotalViewed" class="mb-0">0</h3>
+                                    <p class="text-muted mb-0">إجمالي المشاهدات</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h3 id="viewTotalClicked" class="mb-0">0</h3>
+                                    <p class="text-muted mb-0">إجمالي النقرات</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h3 id="viewClickRate" class="mb-0">0%</h3>
+                                    <p class="text-muted mb-0">معدل النقر</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal تعديل الإشعار -->
+<div class="modal fade" id="editNotificationModal" tabindex="-1" aria-labelledby="editNotificationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editNotificationModalLabel">تعديل الإشعار</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="EditNotification" method="post">
+                <div class="modal-body">
+                    <input type="hidden" id="editId" name="Id">
+                    <div class="mb-3">
+                        <label for="editTitle" class="form-label">العنوان</label>
+                        <input type="text" class="form-control" id="editTitle" name="Title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editContent" class="form-label">المحتوى</label>
+                        <textarea class="form-control" id="editContent" name="Content" rows="4" required></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="editType" class="form-label">النوع</label>
+                            <select class="form-select" id="editType" name="Type" required>
+                                <option value="General">عام</option>
+                                <option value="Targeted">مستهدف</option>
+                                <option value="Promotional">ترويجي</option>
+                                <option value="System">نظام</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3 edit-targeted-options" style="display: none;">
+                            <label for="editTargetUserGroup" class="form-label">المجموعة المستهدفة</label>
+                            <select class="form-select" id="editTargetUserGroup" name="TargetUserGroup">
+                                <option value="">اختر المجموعة المستهدفة</option>
+                                <option value="NewUsers">مستخدمين جدد</option>
+                                <option value="PremiumUsers">مستخدمين مميزين</option>
+                                <option value="InactiveUsers">مستخدمين غير نشطين</option>
+                                <option value="HighSpenders">مشترين بمبالغ كبيرة</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="editStartDate" class="form-label">تاريخ البدء</label>
+                            <input type="date" class="form-control" id="editStartDate" name="StartDate" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="editEndDate" class="form-label">تاريخ الانتهاء (اختياري)</label>
+                            <input type="date" class="form-control" id="editEndDate" name="EndDate">
+                        </div>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="editIsActive" name="IsActive">
+                        <label class="form-check-label" for="editIsActive">نشط</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal حذف الإشعار -->
+<div class="modal fade" id="deleteNotificationModal" tabindex="-1" aria-labelledby="deleteNotificationModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteNotificationModalLabel">حذف الإشعار</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>هل أنت متأكد من رغبتك في حذف هذا الإشعار؟</p>
+                <p class="text-danger">لا يمكن التراجع عن هذا الإجراء.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <form asp-action="DeleteNotification" method="post">
+                    <input type="hidden" id="deleteId" name="Id">
+                    <button type="submit" class="btn btn-danger">حذف</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // تهيئة جدول البيانات
+            var table = $('#notificationsTable').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/Arabic.json"
+                },
+                "order": [[3, "desc"]] // ترتيب حسب تاريخ البدء (تنازلي)
+            });
+
+            // تصفية الإشعارات
+            $('.filter-btn').click(function () {
+                $('.filter-btn').removeClass('active');
+                $(this).addClass('active');
+                var filter = $(this).data('filter');
+
+                if (filter === 'all') {
+                    $('.notification-row').show();
+                } else {
+                    $('.notification-row').hide();
+                    $('.notification-row.' + filter).show();
+                }
+            });
+
+            // إظهار/إخفاء خيارات الاستهداف بناءً على نوع الإشعار
+            $('#type').change(function () {
+                if ($(this).val() === 'Targeted') {
+                    $('.targeted-options').show();
+                } else {
+                    $('.targeted-options').hide();
+                }
+            });
+
+            $('#editType').change(function () {
+                if ($(this).val() === 'Targeted') {
+                    $('.edit-targeted-options').show();
+                } else {
+                    $('.edit-targeted-options').hide();
+                }
+            });
+
+            // تعيين تاريخ اليوم كتاريخ بدء افتراضي
+            var today = new Date().toISOString().split('T')[0];
+            $('#startDate').val(today);
+
+            // عرض تفاصيل الإشعار
+            $('.view-notification').click(function () {
+                var id = $(this).data('id');
+                // هنا يمكنك استدعاء API للحصول على تفاصيل الإشعار
+                // لأغراض العرض، سنستخدم بيانات وهمية
+                var notification = getNotificationById(id); // دالة وهمية للحصول على الإشعار بواسطة المعرف
+
+                $('#viewTitle').text(notification.title);
+                $('#viewContent').text(notification.content);
+                $('#viewStartDate').text(notification.startDate);
+                $('#viewEndDate').text(notification.endDate || 'غير محدد');
+                $('#viewCreatedAt').text(notification.createdAt);
+
+                // تعيين النوع مع الفئة المناسبة
+                var typeText, typeClass;
+                switch (notification.type) {
+                    case 'General':
+                        typeText = 'عام';
+                        typeClass = 'bg-info';
+                        break;
+                    case 'Targeted':
+                        typeText = 'مستهدف';
+                        typeClass = 'bg-warning';
+                        break;
+                    case 'Promotional':
+                        typeText = 'ترويجي';
+                        typeClass = 'bg-primary';
+                        break;
+                    case 'System':
+                        typeText = 'نظام';
+                        typeClass = 'bg-secondary';
+                        break;
+                    default:
+                        typeText = notification.type;
+                        typeClass = 'bg-dark';
+                }
+                $('#viewType').text(typeText).removeClass().addClass('badge ' + typeClass);
+
+                // تعيين الحالة مع الفئة المناسبة
+                var statusClass = notification.isActive ? 'bg-success' : 'bg-danger';
+                var statusText = notification.isActive ? 'نشط' : 'غير نشط';
+                $('#viewStatus').text(statusText).removeClass().addClass('badge ' + statusClass);
+
+                // إظهار/إخفاء قسم المجموعة المستهدفة
+                if (notification.type === 'Targeted' && notification.targetUserGroup) {
+                    $('#viewTargetSection').show();
+                    var targetText;
+                    switch (notification.targetUserGroup) {
+                        case 'NewUsers':
+                            targetText = 'مستخدمين جدد';
+                            break;
+                        case 'PremiumUsers':
+                            targetText = 'مستخدمين مميزين';
+                            break;
+                        case 'InactiveUsers':
+                            targetText = 'مستخدمين غير نشطين';
+                            break;
+                        case 'HighSpenders':
+                            targetText = 'مشترين بمبالغ كبيرة';
+                            break;
+                        default:
+                            targetText = notification.targetUserGroup;
+                    }
+                    $('#viewTargetGroup').text(targetText);
+                } else {
+                    $('#viewTargetSection').hide();
+                }
+
+                // تعيين الإحصائيات
+                $('#viewTotalSent').text(notification.stats.totalSent);
+                $('#viewTotalViewed').text(notification.stats.totalViewed);
+                $('#viewTotalClicked').text(notification.stats.totalClicked);
+                $('#viewClickRate').text(notification.stats.clickRate + '%');
+            });
+
+            // تعديل الإشعار
+            $('.edit-notification').click(function () {
+                var id = $(this).data('id');
+                // هنا يمكنك استدعاء API للحصول على تفاصيل الإشعار
+                // لأغراض العرض، سنستخدم بيانات وهمية
+                var notification = getNotificationById(id); // دالة وهمية للحصول على الإشعار بواسطة المعرف
+
+                $('#editId').val(id);
+                $('#editTitle').val(notification.title);
+                $('#editContent').val(notification.content);
+                $('#editType').val(notification.type);
+                $('#editStartDate').val(notification.startDateValue); // قيمة التاريخ بتنسيق yyyy-MM-dd
+                $('#editEndDate').val(notification.endDateValue); // قيمة التاريخ بتنسيق yyyy-MM-dd
+                $('#editIsActive').prop('checked', notification.isActive);
+
+                // إظهار/إخفاء خيارات الاستهداف بناءً على نوع الإشعار
+                if (notification.type === 'Targeted') {
+                    $('.edit-targeted-options').show();
+                    $('#editTargetUserGroup').val(notification.targetUserGroup || '');
+                } else {
+                    $('.edit-targeted-options').hide();
+                }
+            });
+
+            // حذف الإشعار
+            $('.delete-notification').click(function () {
+                var id = $(this).data('id');
+                $('#deleteId').val(id);
+            });
+
+            // تبديل حالة الإشعار
+            $('.toggle-status').click(function () {
+                var id = $(this).data('id');
+                var currentStatus = $(this).data('status');
+                var newStatus = !currentStatus;
+
+                // هنا يمكنك استدعاء API لتغيير حالة الإشعار
+                // لأغراض العرض، سنفترض أن العملية نجحت
+                alert('تم تغيير حالة الإشعار بنجاح');
+                location.reload(); // إعادة تحميل الصفحة لعرض التغييرات
+            });
+
+            // دالة وهمية للحصول على الإشعار بواسطة المعرف
+            function getNotificationById(id) {
+                // هذه بيانات وهمية لأغراض العرض فقط
+                // في التطبيق الحقيقي، ستقوم باستدعاء API للحصول على البيانات
+                return {
+                    id: id,
+                    title: 'عنوان الإشعار ' + id,
+                    content: 'محتوى الإشعار التفصيلي. هذا مثال لمحتوى إشعار طويل يمكن أن يحتوي على معلومات مهمة للمستخدمين.',
+                    type: ['General', 'Targeted', 'Promotional', 'System'][Math.floor(Math.random() * 4)],
+                    startDate: '01/01/2023',
+                    startDateValue: '2023-01-01',
+                    endDate: '31/12/2023',
+                    endDateValue: '2023-12-31',
+                    createdAt: '01/01/2023 10:00',
+                    isActive: Math.random() > 0.5,
+                    targetUserGroup: 'NewUsers',
+                    stats: {
+                        totalSent: Math.floor(Math.random() * 1000),
+                        totalViewed: Math.floor(Math.random() * 800),
+                        totalClicked: Math.floor(Math.random() * 400),
+                        clickRate: Math.floor(Math.random() * 100)
+                    }
+                };
+            }
+        });
+    </script>
+}

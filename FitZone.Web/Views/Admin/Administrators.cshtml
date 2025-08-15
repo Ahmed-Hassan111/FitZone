@@ -1,0 +1,417 @@
+@model List<User>
+@{
+    ViewData["Title"] = "إدارة المشرفين";
+    Layout = "_AdminLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">إدارة المشرفين</h1>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAdminModal">
+            <i class="fas fa-user-plus me-1"></i> إضافة مشرف جديد
+        </button>
+    </div>
+
+    <!-- جدول المشرفين -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">قائمة المشرفين</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="adminsTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>البريد الإلكتروني</th>
+                            <th>رقم الهاتف</th>
+                            <th>الدور</th>
+                            <th>تاريخ التسجيل</th>
+                            <th>آخر تسجيل دخول</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var admin in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle-sm me-2">
+                                            <span class="initials-sm">@(admin.FirstName.Substring(0, 1))@(admin.LastName.Substring(0, 1))</span>
+                                        </div>
+                                        <div>
+                                            @admin.FirstName @admin.LastName
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@admin.Email</td>
+                                <td>@admin.PhoneNumber</td>
+                                <td>
+                                    @if (admin.Role == "SuperAdmin")
+                                    {
+                                        <span class="badge bg-danger">مدير عام</span>
+                                    }
+                                    else if (admin.Role == "Admin")
+                                    {
+                                        <span class="badge bg-primary">مشرف</span>
+                                    }
+                                    else if (admin.Role == "Moderator")
+                                    {
+                                        <span class="badge bg-info">مراقب</span>
+                                    }
+                                </td>
+                                <td>@admin.RegisteredAt.ToString("dd/MM/yyyy")</td>
+                                <td>@(admin.LastLoginAt?.ToString("dd/MM/yyyy HH:mm") ?? "لم يسجل الدخول بعد")</td>
+                                <td>
+                                    @if (admin.IsActive)
+                                    {
+                                        <span class="badge bg-success">نشط</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">معطل</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-primary btn-sm edit-admin" data-id="@admin.Id" data-bs-toggle="modal" data-bs-target="#editAdminModal">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button type="button" class="btn @(admin.IsActive ? "btn-warning" : "btn-success") btn-sm toggle-status" data-id="@admin.Id" data-status="@admin.IsActive">
+                                            <i class="fas @(admin.IsActive ? "fa-ban" : "fa-check")"></i>
+                                        </button>
+                                        @if (admin.Role != "SuperAdmin")
+                                        {
+                                            <button type="button" class="btn btn-danger btn-sm delete-admin" data-id="@admin.Id" data-name="@admin.FirstName @admin.LastName" data-bs-toggle="modal" data-bs-target="#deleteAdminModal">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- بطاقات الأدوار -->
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h6 class="m-0 font-weight-bold">مدير عام (SuperAdmin)</h6>
+                </div>
+                <div class="card-body">
+                    <p>المدير العام لديه وصول كامل إلى جميع وظائف النظام ويمكنه:</p>
+                    <ul>
+                        <li>إدارة المشرفين الآخرين وتعيين الأدوار</li>
+                        <li>الوصول إلى جميع إعدادات النظام</li>
+                        <li>إدارة جميع البيانات والمحتوى</li>
+                        <li>تعديل الإعدادات الحساسة للنظام</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="m-0 font-weight-bold">مشرف (Admin)</h6>
+                </div>
+                <div class="card-body">
+                    <p>المشرف لديه وصول إلى معظم وظائف النظام ويمكنه:</p>
+                    <ul>
+                        <li>إدارة المنتجات والطلبات</li>
+                        <li>إدارة المستخدمين</li>
+                        <li>إدارة المراجعات والتعليقات</li>
+                        <li>الوصول إلى التقارير والإحصائيات</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h6 class="m-0 font-weight-bold">مراقب (Moderator)</h6>
+                </div>
+                <div class="card-body">
+                    <p>المراقب لديه وصول محدود إلى وظائف النظام ويمكنه:</p>
+                    <ul>
+                        <li>عرض المنتجات والطلبات</li>
+                        <li>إدارة المراجعات والتعليقات</li>
+                        <li>الرد على رسائل الاتصال</li>
+                        <li>عرض التقارير الأساسية</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal إضافة مشرف جديد -->
+<div class="modal fade" id="addAdminModal" tabindex="-1" aria-labelledby="addAdminModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addAdminModalLabel">إضافة مشرف جديد</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="AddAdministrator" method="post">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="firstName" class="form-label">الاسم الأول</label>
+                            <input type="text" class="form-control" id="firstName" name="FirstName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="lastName" class="form-label">الاسم الأخير</label>
+                            <input type="text" class="form-control" id="lastName" name="LastName" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">البريد الإلكتروني</label>
+                        <input type="email" class="form-control" id="email" name="Email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="phoneNumber" class="form-label">رقم الهاتف</label>
+                        <input type="tel" class="form-control" id="phoneNumber" name="PhoneNumber">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">كلمة المرور</label>
+                            <input type="password" class="form-control" id="password" name="Password" required>
+                            <div class="form-text">يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، وتتضمن أحرف كبيرة وصغيرة وأرقام ورموز.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="confirmPassword" class="form-label">تأكيد كلمة المرور</label>
+                            <input type="password" class="form-control" id="confirmPassword" name="ConfirmPassword" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="role" class="form-label">الدور</label>
+                        <select class="form-select" id="role" name="Role" required>
+                            <option value="">اختر الدور</option>
+                            <option value="Admin">مشرف (Admin)</option>
+                            <option value="Moderator">مراقب (Moderator)</option>
+                            <option value="SuperAdmin">مدير عام (SuperAdmin)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="isActive" name="IsActive" checked>
+                        <label class="form-check-label" for="isActive">حساب نشط</label>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="sendWelcomeEmail" name="SendWelcomeEmail" checked>
+                        <label class="form-check-label" for="sendWelcomeEmail">إرسال بريد إلكتروني ترحيبي</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">إضافة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal تعديل مشرف -->
+<div class="modal fade" id="editAdminModal" tabindex="-1" aria-labelledby="editAdminModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editAdminModalLabel">تعديل بيانات المشرف</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="EditAdministrator" method="post">
+                <div class="modal-body">
+                    <input type="hidden" id="editId" name="Id">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="editFirstName" class="form-label">الاسم الأول</label>
+                            <input type="text" class="form-control" id="editFirstName" name="FirstName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="editLastName" class="form-label">الاسم الأخير</label>
+                            <input type="text" class="form-control" id="editLastName" name="LastName" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editEmail" class="form-label">البريد الإلكتروني</label>
+                        <input type="email" class="form-control" id="editEmail" name="Email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editPhoneNumber" class="form-label">رقم الهاتف</label>
+                        <input type="tel" class="form-control" id="editPhoneNumber" name="PhoneNumber">
+                    </div>
+                    <div class="mb-3">
+                        <label for="editRole" class="form-label">الدور</label>
+                        <select class="form-select" id="editRole" name="Role" required>
+                            <option value="">اختر الدور</option>
+                            <option value="Admin">مشرف (Admin)</option>
+                            <option value="Moderator">مراقب (Moderator)</option>
+                            <option value="SuperAdmin">مدير عام (SuperAdmin)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="editIsActive" name="IsActive">
+                        <label class="form-check-label" for="editIsActive">حساب نشط</label>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="changePassword">
+                            <label class="form-check-label" for="changePassword">تغيير كلمة المرور</label>
+                        </div>
+                    </div>
+                    <div id="passwordFields" style="display: none;">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="editPassword" class="form-label">كلمة المرور الجديدة</label>
+                                <input type="password" class="form-control" id="editPassword" name="Password">
+                                <div class="form-text">يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، وتتضمن أحرف كبيرة وصغيرة وأرقام ورموز.</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="editConfirmPassword" class="form-label">تأكيد كلمة المرور الجديدة</label>
+                                <input type="password" class="form-control" id="editConfirmPassword" name="ConfirmPassword">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal حذف مشرف -->
+<div class="modal fade" id="deleteAdminModal" tabindex="-1" aria-labelledby="deleteAdminModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteAdminModalLabel">حذف مشرف</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>هل أنت متأكد من رغبتك في حذف المشرف <span id="deleteAdminName" class="fw-bold"></span>؟</p>
+                <p class="text-danger">لا يمكن التراجع عن هذا الإجراء.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <form asp-action="DeleteAdministrator" method="post">
+                    <input type="hidden" id="deleteId" name="Id">
+                    <button type="submit" class="btn btn-danger">حذف</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .avatar-circle-sm {
+            width: 40px;
+            height: 40px;
+            background-color: #4e73df;
+            text-align: center;
+            border-radius: 50%;
+            -webkit-border-radius: 50%;
+            -moz-border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .initials-sm {
+            font-size: 16px;
+            line-height: 1;
+            color: #fff;
+            font-weight: bold;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // تهيئة جدول البيانات
+            $('#adminsTable').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/Arabic.json"
+                },
+                "order": [[4, "desc"]] // ترتيب حسب تاريخ التسجيل (تنازلي)
+            });
+
+            // إظهار/إخفاء حقول كلمة المرور في نموذج التعديل
+            $('#changePassword').change(function () {
+                if ($(this).is(':checked')) {
+                    $('#passwordFields').show();
+                    $('#editPassword, #editConfirmPassword').prop('required', true);
+                } else {
+                    $('#passwordFields').hide();
+                    $('#editPassword, #editConfirmPassword').prop('required', false);
+                }
+            });
+
+            // تعبئة بيانات المشرف في نموذج التعديل
+            $('.edit-admin').click(function () {
+                var id = $(this).data('id');
+                // هنا يمكنك استدعاء API للحصول على بيانات المشرف
+                // لأغراض العرض، سنستخدم بيانات وهمية
+                var admin = getAdminById(id); // دالة وهمية للحصول على المشرف بواسطة المعرف
+
+                $('#editId').val(id);
+                $('#editFirstName').val(admin.firstName);
+                $('#editLastName').val(admin.lastName);
+                $('#editEmail').val(admin.email);
+                $('#editPhoneNumber').val(admin.phoneNumber);
+                $('#editRole').val(admin.role);
+                $('#editIsActive').prop('checked', admin.isActive);
+
+                // إعادة تعيين حقول كلمة المرور
+                $('#changePassword').prop('checked', false);
+                $('#passwordFields').hide();
+                $('#editPassword, #editConfirmPassword').val('').prop('required', false);
+            });
+
+            // تعبئة بيانات المشرف في نموذج الحذف
+            $('.delete-admin').click(function () {
+                var id = $(this).data('id');
+                var name = $(this).data('name');
+                $('#deleteId').val(id);
+                $('#deleteAdminName').text(name);
+            });
+
+            // تبديل حالة المشرف
+            $('.toggle-status').click(function () {
+                var id = $(this).data('id');
+                var currentStatus = $(this).data('status');
+                var newStatus = !currentStatus;
+
+                // هنا يمكنك استدعاء API لتغيير حالة المشرف
+                // لأغراض العرض، سنفترض أن العملية نجحت
+                alert('تم تغيير حالة المشرف بنجاح');
+                location.reload(); // إعادة تحميل الصفحة لعرض التغييرات
+            });
+
+            // دالة وهمية للحصول على المشرف بواسطة المعرف
+            function getAdminById(id) {
+                // هذه بيانات وهمية لأغراض العرض فقط
+                // في التطبيق الحقيقي، ستقوم باستدعاء API للحصول على البيانات
+                return {
+                    id: id,
+                    firstName: 'أحمد',
+                    lastName: 'محمد',
+                    email: 'admin' + id + '@example.com',
+                    phoneNumber: '01234567890',
+                    role: ['Admin', 'Moderator', 'SuperAdmin'][Math.floor(Math.random() * 3)],
+                    isActive: Math.random() > 0.5
+                };
+            }
+        });
+    </script>
+}
